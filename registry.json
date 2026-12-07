@@ -39,6 +39,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -77,6 +82,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -175,6 +185,71 @@
       ]
     },
     {
+      "name": "8bit/button-ripple",
+      "type": "registry:ui",
+      "title": "Button Ripple",
+      "description": "Button Ripple component from the 8bit UI library.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
+        }
+      ],
+      "css": {
+        "@utility px-ripple": {
+          "position": "absolute",
+          "z-index": "-1",
+          "pointer-events": "none",
+          "background": "currentColor",
+          "clip-path": "polygon( 25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5% )",
+          "translate": "-50% -50%",
+          "animation": "pixel-ripple 350ms step-end forwards"
+        },
+        "@keyframes pixel-ripple": {
+          "0%": {
+            "scale": "0.0156",
+            "opacity": "0.45"
+          },
+          "12.5%": {
+            "scale": "0.0625",
+            "opacity": "0.3937"
+          },
+          "25%": {
+            "scale": "0.1406",
+            "opacity": "0.3375"
+          },
+          "37.5%": {
+            "scale": "0.25",
+            "opacity": "0.2812"
+          },
+          "50%": {
+            "scale": "0.3906",
+            "opacity": "0.225"
+          },
+          "62.5%": {
+            "scale": "0.5625",
+            "opacity": "0.1688"
+          },
+          "75%": {
+            "scale": "0.7656",
+            "opacity": "0.1125"
+          },
+          "87.5%": {
+            "scale": "1",
+            "opacity": "0.0563"
+          },
+          "100%": {
+            "scale": "1",
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "8bit/button",
       "type": "registry:ui",
       "title": "Button",
@@ -188,8 +263,80 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
-      ]
+      ],
+      "css": {
+        "@utility px-gradient": {
+          "--pg-base": "var(--px-gradient-color, var(--primary))",
+          "--pg-from": "color-mix( in oklab, var(--px-gradient-mix-color, var(--background)) var(--px-gradient-mix, 0%), var(--px-gradient-from, var(--pg-base)) )",
+          "--pg-to": "color-mix( in oklab, var(--px-gradient-mix-color, var(--background)) var(--px-gradient-mix, 0%), var( --px-gradient-to, color-mix(in oklab, var(--pg-base), var(--background) 45%) ) )",
+          "--pg-steps": "var(--pg-from) 0 16.667%, color-mix(in oklab, var(--pg-to) 20%, var(--pg-from)) 0 33.333%, color-mix(in oklab, var(--pg-to) 40%, var(--pg-from)) 0 50%, color-mix(in oklab, var(--pg-to) 60%, var(--pg-from)) 0 66.667%, color-mix(in oklab, var(--pg-to) 80%, var(--pg-from)) 0 83.333%, var(--pg-to) 0"
+        },
+        "@utility px-gradient-x": {
+          "--px-bg": "linear-gradient(to right, var(--px-gradient-steps, var(--pg-steps)))"
+        },
+        "@utility px-gradient-y": {
+          "--px-bg": "linear-gradient( to bottom, var(--px-gradient-steps, var(--pg-steps)) )"
+        },
+        "@utility px-gradient-steps-9": {
+          "--px-gradient-steps": "var(--pg-from) 0 11.111%, color-mix(in oklab, var(--pg-to) 12.5%, var(--pg-from)) 0 22.222%, color-mix(in oklab, var(--pg-to) 25%, var(--pg-from)) 0 33.333%, color-mix(in oklab, var(--pg-to) 37.5%, var(--pg-from)) 0 44.444%, color-mix(in oklab, var(--pg-to) 50%, var(--pg-from)) 0 55.556%, color-mix(in oklab, var(--pg-to) 62.5%, var(--pg-from)) 0 66.667%, color-mix(in oklab, var(--pg-to) 75%, var(--pg-from)) 0 77.778%, color-mix(in oklab, var(--pg-to) 87.5%, var(--pg-from)) 0 88.889%, var(--pg-to) 0"
+        },
+        "@utility px-gradient-steps-12": {
+          "--px-gradient-steps": "var(--pg-from) 0 8.333%, color-mix(in oklab, var(--pg-to) 9.091%, var(--pg-from)) 0 16.667%, color-mix(in oklab, var(--pg-to) 18.182%, var(--pg-from)) 0 25%, color-mix(in oklab, var(--pg-to) 27.273%, var(--pg-from)) 0 33.333%, color-mix(in oklab, var(--pg-to) 36.364%, var(--pg-from)) 0 41.667%, color-mix(in oklab, var(--pg-to) 45.455%, var(--pg-from)) 0 50%, color-mix(in oklab, var(--pg-to) 54.545%, var(--pg-from)) 0 58.333%, color-mix(in oklab, var(--pg-to) 63.636%, var(--pg-from)) 0 66.667%, color-mix(in oklab, var(--pg-to) 72.727%, var(--pg-from)) 0 75%, color-mix(in oklab, var(--pg-to) 81.818%, var(--pg-from)) 0 83.333%, color-mix(in oklab, var(--pg-to) 90.909%, var(--pg-from)) 0 91.667%, var(--pg-to) 0"
+        },
+        "@utility px-ripple": {
+          "position": "absolute",
+          "z-index": "-1",
+          "pointer-events": "none",
+          "background": "currentColor",
+          "clip-path": "polygon( 25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5% )",
+          "translate": "-50% -50%",
+          "animation": "pixel-ripple 350ms step-end forwards"
+        },
+        "@keyframes pixel-ripple": {
+          "0%": {
+            "scale": "0.0156",
+            "opacity": "0.45"
+          },
+          "12.5%": {
+            "scale": "0.0625",
+            "opacity": "0.3937"
+          },
+          "25%": {
+            "scale": "0.1406",
+            "opacity": "0.3375"
+          },
+          "37.5%": {
+            "scale": "0.25",
+            "opacity": "0.2812"
+          },
+          "50%": {
+            "scale": "0.3906",
+            "opacity": "0.225"
+          },
+          "62.5%": {
+            "scale": "0.5625",
+            "opacity": "0.1688"
+          },
+          "75%": {
+            "scale": "0.7656",
+            "opacity": "0.1125"
+          },
+          "87.5%": {
+            "scale": "1",
+            "opacity": "0.0563"
+          },
+          "100%": {
+            "scale": "1",
+            "opacity": "0"
+          }
+        }
+      }
     },
     {
       "name": "8bit/calendar",
@@ -212,6 +359,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -249,6 +401,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -328,6 +485,11 @@
           "target": "~/components/ui/button.tsx"
         },
         {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
+        },
+        {
           "path": "apps/8bit/components/ui/input.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/input.tsx"
@@ -365,6 +527,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         },
         {
           "path": "apps/8bit/components/ui/input-group.tsx",
@@ -423,6 +590,11 @@
           "target": "~/components/ui/button.tsx"
         },
         {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
+        },
+        {
           "path": "apps/8bit/components/ui/dropdown-menu.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/dropdown-menu.tsx"
@@ -468,6 +640,11 @@
           "target": "~/components/ui/button.tsx"
         },
         {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
+        },
+        {
           "path": "apps/8bit/components/ui/calendar.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/calendar.tsx"
@@ -499,6 +676,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -613,6 +795,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         },
         {
           "path": "apps/8bit/components/ui/input.tsx",
@@ -767,6 +954,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -837,6 +1029,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -973,6 +1170,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         }
       ]
     },
@@ -996,6 +1198,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         },
         {
           "path": "apps/8bit/components/ui/input.tsx",
@@ -1182,6 +1389,11 @@
           "path": "apps/8bit/components/ui/button.tsx",
           "type": "registry:ui",
           "target": "~/components/ui/button.tsx"
+        },
+        {
+          "path": "apps/8bit/components/ui/button-ripple.tsx",
+          "type": "registry:ui",
+          "target": "~/components/ui/button-ripple.tsx"
         },
         {
           "path": "apps/8bit/components/ui/spinner.tsx",

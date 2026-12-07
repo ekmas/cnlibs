@@ -1,6 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { RippleButton } from "@/components/ui/button-ripple";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -10,6 +11,10 @@ const buttonVariants = cva(
       variant: {
         default:
           "px-border-md [--px-border-offset:2px] [--px-face-offset:2px] [--px-border-color:transparent] [--px-bg:var(--primary)] text-primary-foreground hover:[--px-bg:color-mix(in_oklab,var(--primary)_80%,transparent)] dark:focus-visible:[--px-border-color:var(--ring)] dark:focus-visible:[--px-ring-color:transparent]",
+        gradient:
+          "px-border-md px-gradient [--px-border-offset:2px] [--px-face-offset:2px] [--px-border-color:transparent] text-primary-foreground hover:[--px-gradient-mix:20%] dark:focus-visible:[--px-border-color:var(--ring)] dark:focus-visible:[--px-ring-color:transparent] px-gradient-x",
+        "gradient-vertical":
+          "px-border-md px-gradient [--px-border-offset:2px] [--px-face-offset:2px] [--px-border-color:transparent] text-primary-foreground hover:[--px-gradient-mix:20%] dark:focus-visible:[--px-border-color:var(--ring)] dark:focus-visible:[--px-ring-color:transparent] px-gradient-y",
         outline:
           "px-border-md [--px-border-offset:2px] [--px-face-offset:2px] [--px-border-color:var(--border)]! [--px-bg:var(--background)] hover:[--px-bg:var(--border)] hover:text-foreground aria-expanded:[--px-bg:var(--border)] aria-expanded:text-foreground dark:[--px-border-color:var(--input)]! dark:[--px-bg:color-mix(in_oklab,var(--input)_30%,transparent)] dark:hover:[--px-bg:var(--input)] dark:focus-visible:[--px-border-color:var(--ring)] dark:focus-visible:[--px-ring-color:transparent]",
         secondary:
@@ -31,10 +36,19 @@ const buttonVariants = cva(
           "size-8 [--px-border-color:transparent] rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md",
         "icon-lg": "size-10 [--px-border-color:transparent]",
       },
+      // "ripple" makes the default variant render a pixel ripple on press
+      // (see px-ripple in globals.css). The ripple is larger than the button;
+      // clip-path only hides it visually, so overflow-clip keeps it from
+      // making scroll containers around the button scroll.
+      effect: {
+        none: "",
+        ripple: "overflow-clip",
+      },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      effect: "none",
     },
   }
 );
@@ -43,13 +57,19 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  effect = "none",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  // The ripple is tuned for the solid default face; other variants ignore it.
+  const hasRipple = effect === "ripple" && variant === "default";
+  const Comp = hasRipple ? RippleButton : ButtonPrimitive;
+
   return (
-    <ButtonPrimitive
+    <Comp
+      className={cn(buttonVariants({ variant, size, effect, className }))}
+      data-effect={effect}
       data-slot="button"
       data-variant={variant}
-      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
   );

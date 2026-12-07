@@ -145,17 +145,37 @@ export function splitUsageCode(code: string): UsageCodeParts {
 
 interface RegistryFile {
   content: string;
+  target?: string;
 }
 
-/** Reads the primary component file's raw source from the self-hosted
- * registry, for the docs "Manual" install tab. */
-export async function getComponentSource(slug: string): Promise<string | null> {
+export interface ComponentSourceFile {
+  code: string;
+  /** Install path in the consumer's project, e.g. "components/ui/button.tsx". */
+  path: string;
+}
+
+/** Reads a component's own source files from the self-hosted registry, for
+ * the docs "Manual" install tab: the primary file plus companion files named
+ * after it (e.g. button-ripple.tsx for button). Other components the item
+ * bundles as dependencies are left out; they have their own pages. */
+export async function getComponentSource(
+  slug: string
+): Promise<ComponentSourceFile[]> {
   try {
     const filePath = path.join(process.cwd(), "public", "r", `${slug}.json`);
     const raw = await fs.readFile(filePath, "utf8");
     const data = JSON.parse(raw) as { files?: RegistryFile[] };
-    return data.files?.[0]?.content ?? null;
+    const files = data.files ?? [];
+    return files
+      .filter((file, index) => {
+        const name = path.basename(file.target ?? "");
+        return index === 0 || name.startsWith(`${slug}-`);
+      })
+      .map((file) => ({
+        code: file.content,
+        path: (file.target ?? `components/ui/${slug}.tsx`).replace("~/", ""),
+      }));
   } catch {
-    return null;
+    return [];
   }
 }

@@ -25,6 +25,70 @@ export function ButtonDemo() {
   {
     code: `import { Button } from "@/components/ui/button";
 
+export function ButtonGradientDemo() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="gradient">Horizontal</Button>
+      <Button variant="gradient-vertical">Vertical</Button>
+    </div>
+  );
+}`,
+    description:
+      "Stepped gradients with six even bands, horizontal or vertical. The first band is the theme's --primary and the rest fade toward the background; set --px-gradient-color to start from another color, or --px-gradient-from and --px-gradient-to to pick both ends.",
+    id: "gradient",
+    preview: (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="gradient">Horizontal</Button>
+        <Button variant="gradient-vertical">Vertical</Button>
+      </div>
+    ),
+    title: "Gradient",
+  },
+  {
+    code: `import { Button } from "@/components/ui/button";
+
+export function ButtonGradientStepsDemo() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button className="px-gradient-steps-9" variant="gradient">
+        9 Step Gradient
+      </Button>
+      <Button className="px-gradient-steps-12" variant="gradient">
+        12 Step Gradient
+      </Button>
+    </div>
+  );
+}`,
+    description:
+      "Gradients have six steps by default. On longer buttons, add px-gradient-steps-9 (or px-gradient-steps-12) for more, narrower steps.",
+    id: "gradient-steps",
+    preview: (
+      <div className="flex flex-col items-start gap-3">
+        <Button className="px-gradient-steps-9" variant="gradient">
+          9 Step Gradient
+        </Button>
+        <Button className="px-gradient-steps-12" variant="gradient">
+          12 Step Gradient
+        </Button>
+      </div>
+    ),
+    title: "Gradient Steps",
+  },
+  {
+    code: `import { Button } from "@/components/ui/button";
+
+export function ButtonRippleDemo() {
+  return <Button effect="ripple">Ripple</Button>;
+}`,
+    description:
+      'Add effect="ripple" to a default button for a pixel ripple on press. It lives in button-ripple.tsx, which the CLI installs with the button.',
+    id: "ripple",
+    preview: <Button effect="ripple">Ripple</Button>,
+    title: "Ripple",
+  },
+  {
+    code: `import { Button } from "@/components/ui/button";
+
 export function ButtonOutlineDemo() {
   return <Button variant="outline">Outline</Button>;
 }`,
