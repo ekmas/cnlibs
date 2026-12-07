@@ -28,7 +28,7 @@ import { docsNav, gettingStartedNav } from "@/content/docs/manifest";
  * Tailwind's internal emit order, which isn't something this className
  * string controls. The trailing ! forces !important so it wins regardless. */
 const menuButtonClassName =
-  "h-10 px-ring text-base [--px-bg:var(--sidebar)] [--px-ring-color:var(--sidebar-ring)] hover:[--px-bg:var(--sidebar-accent)] active:[--px-bg:var(--sidebar-accent)] focus-visible:ring-0 data-active:[--px-bg:var(--sidebar-accent)] data-active:text-primary data-active:hover:[--px-bg:var(--sidebar-accent)]! data-active:hover:text-primary! data-open:hover:[--px-bg:var(--sidebar-accent)]";
+  "h-10 px-ring text-base [--px-bg:var(--sidebar)] [--px-ring-color:var(--sidebar-ring)] hover:[--px-bg:var(--sidebar-accent)] active:[--px-bg:var(--sidebar-accent)] focus-visible:ring-0 data-active:[--px-bg:var(--sidebar-accent)] data-active:text-sidebar-accent-foreground data-active:hover:[--px-bg:var(--sidebar-accent)]! data-active:hover:text-sidebar-accent-foreground! data-open:hover:[--px-bg:var(--sidebar-accent)]";
 const groupLabelClassName = "text-sm";
 
 /** Active-page indicator: an 8-bit dot, only rendered for the active link. */
@@ -36,7 +36,7 @@ function ActiveDot() {
   return (
     <span
       aria-hidden
-      className="size-3 shrink-0 bg-primary px-rounded-md [--pixel-size:2px]"
+      className="size-3 shrink-0 bg-sidebar-accent-foreground px-rounded-md [--pixel-size:2px]"
     />
   );
 }
