@@ -13,6 +13,11 @@ import {
 import { DEFAULT_THEME_PRESET, useThemePreset } from "@/lib/theme-preset";
 import { THEMES } from "@/registry/themes";
 
+// Lets <SelectValue> show the theme's title instead of its raw slug.
+const THEME_TITLES = Object.fromEntries(
+  THEMES.map((theme) => [theme.slug, theme.title])
+);
+
 export function ThemePresetSelect() {
   const [slug, setSlug] = useThemePreset();
   const handleValueChange = useCallback(
@@ -27,19 +32,20 @@ export function ThemePresetSelect() {
 
   return (
     <div className="flex items-center justify-between gap-2">
-      <Select onValueChange={handleValueChange} value={slug}>
+      <Select
+        items={THEME_TITLES}
+        onValueChange={handleValueChange}
+        value={slug}
+      >
         <SelectTrigger className="w-56">
           <SelectValue placeholder="Select a theme" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={DEFAULT_THEME_PRESET}>Default (8bit)</SelectItem>
-          {THEMES.filter((theme) => theme.slug !== DEFAULT_THEME_PRESET).map(
-            (theme) => (
-              <SelectItem key={theme.slug} value={theme.slug}>
-                {theme.title}
-              </SelectItem>
-            )
-          )}
+          {THEMES.map((theme) => (
+            <SelectItem key={theme.slug} value={theme.slug}>
+              {theme.title}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <Button disabled={isDefault} onClick={handleReset} variant="outline">

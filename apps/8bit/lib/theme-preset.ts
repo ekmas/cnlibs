@@ -3,13 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { THEMES } from "@/registry/themes";
 
-export const DEFAULT_THEME_PRESET = "default";
+// The site's out-of-the-box look; app/globals.css :root/.dark hold the same
+// colors so the first paint already matches before this preset is applied.
+export const DEFAULT_THEME_PRESET = "starry-night";
 
 const STORAGE_KEY = "8bit-theme-preset";
-const VALID_SLUGS = new Set([
-  DEFAULT_THEME_PRESET,
-  ...THEMES.map((theme) => theme.slug),
-]);
+const VALID_SLUGS = new Set(THEMES.map((theme) => theme.slug));
 
 const listeners = new Set<() => void>();
 let cached: string | null = null;
