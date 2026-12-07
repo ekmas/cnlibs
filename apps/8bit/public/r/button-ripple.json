@@ -1,0 +1,67 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-ripple",
+  "type": "registry:ui",
+  "title": "Button Ripple",
+  "description": "Button Ripple component from the 8bit UI library.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "files": [
+    {
+      "path": "apps/8bit/components/ui/button-ripple.tsx",
+      "content": "\"use client\";\n\nimport { Button as ButtonPrimitive } from \"@base-ui/react/button\";\nimport { useRef, useState } from \"react\";\n\n// The ripple lives in its own client module so button.tsx needs no\n// \"use client\": buttonVariants stays callable from Server Components, and\n// only buttons that opt into effect=\"ripple\" pull in this state.\n\ninterface Ripple {\n  size: number;\n  x: number;\n  y: number;\n}\n\n// One ripple at a time: presses while it is still running are ignored, so\n// mashing the button can't stack ripples. The ref is the guard because\n// several events can arrive before React re-renders with the new state.\nfunction useRipple() {\n  const [ripple, setRipple] = useState<Ripple | null>(null);\n  const isRunning = useRef(false);\n\n  // x/y are relative to the element; the ripple is sized to reach its\n  // farthest corner so it always covers the whole face by the last frame.\n  const startRipple = (element: HTMLElement, x: number, y: number) => {\n    const prefersReducedMotion = window.matchMedia(\n      \"(prefers-reduced-motion: reduce)\"\n    ).matches;\n    if (isRunning.current || prefersReducedMotion) {\n      return;\n    }\n    isRunning.current = true;\n    const { width, height } = element.getBoundingClientRect();\n    const size =\n      2 * Math.hypot(Math.max(x, width - x), Math.max(y, height - y));\n    setRipple({ size, x, y });\n  };\n\n  const endRipple = () => {\n    isRunning.current = false;\n    setRipple(null);\n  };\n\n  return { endRipple, ripple, startRipple };\n}\n\n// A Base UI button that renders a pixel ripple (px-ripple in globals.css)\n// from the press point, or from the center for Enter/Space.\nfunction RippleButton({\n  children,\n  onKeyDown,\n  onPointerDown,\n  ...props\n}: ButtonPrimitive.Props) {\n  const { endRipple, ripple, startRipple } = useRipple();\n\n  return (\n    <ButtonPrimitive\n      onKeyDown={(event) => {\n        onKeyDown?.(event);\n        const isPress = event.key === \"Enter\" || event.key === \" \";\n        if (isPress && !event.repeat) {\n          const { currentTarget } = event;\n          startRipple(\n            currentTarget,\n            currentTarget.offsetWidth / 2,\n            currentTarget.offsetHeight / 2\n          );\n        }\n      }}\n      onPointerDown={(event) => {\n        onPointerDown?.(event);\n        if (event.button === 0) {\n          const { currentTarget } = event;\n          const rect = currentTarget.getBoundingClientRect();\n          startRipple(\n            currentTarget,\n            event.clientX - rect.left,\n            event.clientY - rect.top\n          );\n        }\n      }}\n      {...props}\n    >\n      {children}\n      {ripple && (\n        <span\n          aria-hidden=\"true\"\n          className=\"px-ripple\"\n          data-slot=\"button-ripple\"\n          onAnimationEnd={endRipple}\n          style={{\n            height: ripple.size,\n            left: ripple.x,\n            top: ripple.y,\n            width: ripple.size,\n          }}\n        />\n      )}\n    </ButtonPrimitive>\n  );\n}\n\nexport { RippleButton };\n",
+      "type": "registry:ui",
+      "target": "~/components/ui/button-ripple.tsx"
+    }
+  ],
+  "css": {
+    "@utility px-ripple": {
+      "position": "absolute",
+      "z-index": "-1",
+      "pointer-events": "none",
+      "background": "currentColor",
+      "clip-path": "polygon( 25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%, 100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5% )",
+      "translate": "-50% -50%",
+      "animation": "pixel-ripple 350ms step-end forwards"
+    },
+    "@keyframes pixel-ripple": {
+      "0%": {
+        "scale": "0.0156",
+        "opacity": "0.45"
+      },
+      "12.5%": {
+        "scale": "0.0625",
+        "opacity": "0.3937"
+      },
+      "25%": {
+        "scale": "0.1406",
+        "opacity": "0.3375"
+      },
+      "37.5%": {
+        "scale": "0.25",
+        "opacity": "0.2812"
+      },
+      "50%": {
+        "scale": "0.3906",
+        "opacity": "0.225"
+      },
+      "62.5%": {
+        "scale": "0.5625",
+        "opacity": "0.1688"
+      },
+      "75%": {
+        "scale": "0.7656",
+        "opacity": "0.1125"
+      },
+      "87.5%": {
+        "scale": "1",
+        "opacity": "0.0563"
+      },
+      "100%": {
+        "scale": "1",
+        "opacity": "0"
+      }
+    }
+  }
+}

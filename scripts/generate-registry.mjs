@@ -88,6 +88,21 @@ const LIBRARIES = [
     // skeleton's shimmer relies on animate-pixel-skeleton/pixel-skeleton
     // existing in the consumer's stylesheet.
     componentUtilities: {
+      "button-ripple": {
+        keyframes: ["pixel-ripple"],
+        utilities: ["px-ripple"],
+      },
+      button: {
+        keyframes: ["pixel-ripple"],
+        utilities: [
+          "px-gradient",
+          "px-gradient-x",
+          "px-gradient-y",
+          "px-gradient-steps-9",
+          "px-gradient-steps-12",
+          "px-ripple",
+        ],
+      },
       skeleton: {
         keyframes: ["pixel-skeleton"],
         utilities: ["animate-pixel-skeleton"],
