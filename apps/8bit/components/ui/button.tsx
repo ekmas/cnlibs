@@ -24,25 +24,30 @@ const buttonVariants = cva(
         destructive:
           "px-border-md [--px-border-offset:2px] [--px-face-offset:2px] [--px-border-color:transparent] [--px-bg:color-mix(in_oklab,var(--destructive)_10%,transparent)] text-destructive hover:[--px-bg:color-mix(in_oklab,var(--destructive)_20%,transparent)] focus-visible:[--px-border-color:color-mix(in_oklab,var(--destructive)_40%,transparent)] focus-visible:[--px-ring-color:transparent] dark:[--px-bg:color-mix(in_oklab,var(--destructive)_20%,transparent)] dark:hover:[--px-bg:color-mix(in_oklab,var(--destructive)_30%,transparent)]",
       },
+      // --px-gradient-pixels = face height / --pixel-size, so the vertical
+      // gradient steps exactly one pixel row at a time and ends on the last.
+      // Icon sizes are square, so their horizontal gradient also steps one
+      // pixel column at a time (px-gradient-steps-pixel).
       size: {
-        default: "h-9 gap-1.5 px-4 in-data-[slot=button-group]:rounded-md",
-        xs: "h-6 gap-1 [--pixel-size:2px] px-2 text-xs in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon]:px-3",
-        lg: "h-10 gap-1.5 px-2.5",
-        icon: "size-9 [--px-border-color:transparent]",
+        default:
+          "h-9 gap-1.5 [--px-gradient-pixels:8] px-4 in-data-[slot=button-group]:rounded-md",
+        xs: "h-6 gap-1 [--px-gradient-pixels:10] [--pixel-size:2px] px-2 text-xs in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1 [--px-gradient-pixels:7] rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon]:px-3",
+        lg: "h-10 gap-1.5 [--px-gradient-pixels:9] px-2.5",
+        icon: "size-9 px-gradient-steps-pixel [--px-gradient-pixels:8] [--px-border-color:transparent]",
         "icon-xs":
-          "size-6 [--pixel-size:2px] [--px-border-color:transparent] in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
+          "size-6 px-gradient-steps-pixel [--px-gradient-pixels:10] [--pixel-size:2px] [--px-border-color:transparent] in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-8 [--px-border-color:transparent] rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md",
-        "icon-lg": "size-10 [--px-border-color:transparent]",
+          "size-8 px-gradient-steps-pixel [--px-gradient-pixels:7] [--px-border-color:transparent] rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md",
+        "icon-lg":
+          "size-10 px-gradient-steps-pixel [--px-gradient-pixels:9] [--px-border-color:transparent]",
       },
       // "ripple" makes the default variant render a pixel ripple on press
-      // (see px-ripple in globals.css). The ripple is larger than the button;
-      // clip-path only hides it visually, so overflow-clip keeps it from
-      // making scroll containers around the button scroll.
+      // (see px-ripple in globals.css). It is clipped to the face, so it
+      // never covers the border or focus ring.
       effect: {
         none: "",
-        ripple: "overflow-clip",
+        ripple: "",
       },
     },
     defaultVariants: {

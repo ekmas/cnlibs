@@ -34,7 +34,7 @@ export function ButtonGradientDemo() {
   );
 }`,
     description:
-      "Stepped gradients with six even bands, horizontal or vertical. The first band is the theme's --primary and the rest fade toward the background; set --px-gradient-color to start from another color, or --px-gradient-from and --px-gradient-to to pick both ends.",
+      "Stepped gradients, horizontal or vertical. Horizontal gradients have nine even bands; vertical ones step once per pixel row. The first band is the theme's --primary and the rest fade toward the background; set --px-gradient-color to start from another color, or --px-gradient-from and --px-gradient-to to pick both ends.",
     id: "gradient",
     preview: (
       <div className="flex flex-wrap items-center gap-3">
@@ -50,8 +50,8 @@ export function ButtonGradientDemo() {
 export function ButtonGradientStepsDemo() {
   return (
     <div className="flex flex-col items-start gap-3">
-      <Button className="px-gradient-steps-9" variant="gradient">
-        9 Step Gradient
+      <Button className="px-gradient-steps-6" variant="gradient">
+        6 Step Gradient
       </Button>
       <Button className="px-gradient-steps-12" variant="gradient">
         12 Step Gradient
@@ -60,12 +60,12 @@ export function ButtonGradientStepsDemo() {
   );
 }`,
     description:
-      "Gradients have six steps by default. On longer buttons, add px-gradient-steps-9 (or px-gradient-steps-12) for more, narrower steps.",
+      "Horizontal gradients have nine steps by default. Add px-gradient-steps-6 for fewer, wider steps on short buttons, or px-gradient-steps-12 for more, narrower steps on long ones.",
     id: "gradient-steps",
     preview: (
       <div className="flex flex-col items-start gap-3">
-        <Button className="px-gradient-steps-9" variant="gradient">
-          9 Step Gradient
+        <Button className="px-gradient-steps-6" variant="gradient">
+          6 Step Gradient
         </Button>
         <Button className="px-gradient-steps-12" variant="gradient">
           12 Step Gradient

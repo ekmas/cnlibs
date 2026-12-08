@@ -5,7 +5,7 @@ import { THEMES } from "@/registry/themes";
 
 // The site's out-of-the-box look; app/globals.css :root/.dark hold the same
 // colors so the first paint already matches before this preset is applied.
-export const DEFAULT_THEME_PRESET = "starry-night";
+export const DEFAULT_THEME_PRESET = "vercel";
 
 const STORAGE_KEY = "8bit-theme-preset";
 const VALID_SLUGS = new Set(THEMES.map((theme) => theme.slug));

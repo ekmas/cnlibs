@@ -20,7 +20,8 @@ function useRipple() {
   const [ripple, setRipple] = useState<Ripple | null>(null);
   const isRunning = useRef(false);
 
-  // x/y are relative to the element; the ripple is sized to reach its
+  // x/y are relative to the element. They are moved onto the face (inset
+  // by --px-face-offset), and the ripple is sized to reach the face's
   // farthest corner so it always covers the whole face by the last frame.
   const startRipple = (element: HTMLElement, x: number, y: number) => {
     const prefersReducedMotion = window.matchMedia(
@@ -30,10 +31,22 @@ function useRipple() {
       return;
     }
     isRunning.current = true;
+    const offset =
+      Number.parseFloat(
+        getComputedStyle(element).getPropertyValue("--px-face-offset")
+      ) || 0;
     const { width, height } = element.getBoundingClientRect();
+    const faceX = x - offset;
+    const faceY = y - offset;
+    const faceWidth = width - 2 * offset;
+    const faceHeight = height - 2 * offset;
     const size =
-      2 * Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
-    setRipple({ size, x, y });
+      2 *
+      Math.hypot(
+        Math.max(faceX, faceWidth - faceX),
+        Math.max(faceY, faceHeight - faceY)
+      );
+    setRipple({ size, x: faceX, y: faceY });
   };
 
   const endRipple = () => {
@@ -84,18 +97,21 @@ function RippleButton({
     >
       {children}
       {ripple && (
-        <span
-          aria-hidden="true"
-          className="px-ripple"
-          data-slot="button-ripple"
-          onAnimationEnd={endRipple}
-          style={{
-            height: ripple.size,
-            left: ripple.x,
-            top: ripple.y,
-            width: ripple.size,
-          }}
-        />
+        // The layer clips the ripple to the face, so it never paints over
+        // the border or focus ring around it.
+        <span aria-hidden="true" className="px-ripple-layer">
+          <span
+            className="px-ripple"
+            data-slot="button-ripple"
+            onAnimationEnd={endRipple}
+            style={{
+              height: ripple.size,
+              left: ripple.x,
+              top: ripple.y,
+              width: ripple.size,
+            }}
+          />
+        </span>
       )}
     </ButtonPrimitive>
   );

@@ -90,7 +90,7 @@ const LIBRARIES = [
     componentUtilities: {
       "button-ripple": {
         keyframes: ["pixel-ripple"],
-        utilities: ["px-ripple"],
+        utilities: ["px-ripple-layer", "px-ripple"],
       },
       button: {
         keyframes: ["pixel-ripple"],
@@ -98,8 +98,10 @@ const LIBRARIES = [
           "px-gradient",
           "px-gradient-x",
           "px-gradient-y",
-          "px-gradient-steps-9",
+          "px-gradient-steps-pixel",
+          "px-gradient-steps-6",
           "px-gradient-steps-12",
+          "px-ripple-layer",
           "px-ripple",
         ],
       },

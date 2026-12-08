@@ -945,15 +945,17 @@
   }
 }
 
-/* Stepped gradients for px-ring faces (button gradient variants): six flat
+/* Stepped gradients for px-ring faces (button gradient variants): nine flat
    bands of equal size with hard edges, like a retro palette ramp.
    px-gradient sets the shared palette; pair it with one direction:
-   px-gradient-x (left to right) or px-gradient-y (top to bottom).
+   px-gradient-x (left to right) or px-gradient-y (top to bottom, one
+   band per pixel row instead of nine). Add px-gradient-steps-pixel to
+   px-gradient-x for one band per pixel column.
    Colors: by default the first band is exactly --px-gradient-color
    (default --primary) and the ramp fades toward the page: the last band
    mixes in 45% --background, so it lightens in light mode and darkens in
    dark mode. Set --px-gradient-from / --px-gradient-to to pick either end.
-   The four middle bands step evenly between the ends.
+   The seven middle bands step evenly between the ends.
    To dim or tint the face, e.g. on hover, raise --px-gradient-mix: how
    much of --px-gradient-mix-color (default --background) goes into every
    band. They only set --px-bg, so use them on px-ring elements. */
@@ -972,12 +974,147 @@
       color-mix(in oklab, var(--pg-base), var(--background) 45%)
     )
   );
+  /* The staircase corners cut into the first two pixel columns at each
+     end, so the first and last bands always reach at least the third
+     (first full) column; the middle bands split what is left evenly. */
+  --pg-edge: calc(var(--pixel-size, 3px) * 3);
   --pg-steps:
-    var(--pg-from) 0 16.667%,
-    color-mix(in oklab, var(--pg-to) 20%, var(--pg-from)) 0 33.333%,
-    color-mix(in oklab, var(--pg-to) 40%, var(--pg-from)) 0 50%,
-    color-mix(in oklab, var(--pg-to) 60%, var(--pg-from)) 0 66.667%,
-    color-mix(in oklab, var(--pg-to) 80%, var(--pg-from)) 0 83.333%,
+    var(--pg-from) 0 max(11.111%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 12.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      1 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 25%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      2 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 37.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      3 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 50%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      4 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 62.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      5 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 75%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      6 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 87.5%, var(--pg-from)) 0 min(
+      88.889%,
+      100% -
+      var(--pg-edge)
+    ),
+    var(--pg-to) 0;
+  /* Pixel steps: band i covers pixels i to i+1 (--pixel-size each) from
+     the start edge, so bands line up with the staircase corners. The ramp
+     reaches --pg-to on pixel --px-gradient-pixels (default 8): set it to
+     the face length divided by --pixel-size; pixels past it stay --pg-to.
+     Up to 16 pixels step. */
+  --pg-px: var(--pixel-size, 3px);
+  --pg-n: max(var(--px-gradient-pixels, 8) - 1, 1);
+  --pg-pixel-steps:
+    var(--pg-from) 0 var(--pg-px),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 1 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 2),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 2 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 3),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 3 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 4),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 4 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 5),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 5 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 6),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 6 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 7),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 7 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 8),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 8 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 9),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 9 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 10),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 10 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 11),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 11 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 12),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 12 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 13),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 13 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 14),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 14 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 15),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 15 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 16),
     var(--pg-to) 0;
 }
 
@@ -985,68 +1122,124 @@
   --px-bg: linear-gradient(to right, var(--px-gradient-steps, var(--pg-steps)));
 }
 
+/* Vertical bands are one pixel (--pixel-size) tall each, so they line up
+   with the staircase corners (see --pg-pixel-steps in px-gradient). */
 @utility px-gradient-y {
   --px-bg: linear-gradient(
     to bottom,
-    var(--px-gradient-steps, var(--pg-steps))
+    var(--px-gradient-steps, var(--pg-pixel-steps))
   );
 }
 
-/* More steps for long gradient faces (the default is six). Add one next to
-   px-gradient-x / px-gradient-y, e.g. on a full-width button. */
-@utility px-gradient-steps-9 {
+/* One band per pixel column for px-gradient-x too, like px-gradient-y's
+   rows. Used on square icon buttons, where the column count equals the
+   row count. */
+@utility px-gradient-steps-pixel {
+  --px-gradient-steps: var(--pg-pixel-steps);
+}
+
+/* Other step counts for horizontal faces (the default is nine). Add one
+   next to px-gradient-x: px-gradient-steps-6 for fewer, wider steps on
+   short buttons, px-gradient-steps-12 for more on long ones. */
+@utility px-gradient-steps-6 {
   --px-gradient-steps:
-    var(--pg-from) 0 11.111%,
-    color-mix(in oklab, var(--pg-to) 12.5%, var(--pg-from))
-    0 22.222%,
-    color-mix(in oklab, var(--pg-to) 25%, var(--pg-from))
-    0 33.333%,
-    color-mix(in oklab, var(--pg-to) 37.5%, var(--pg-from))
-    0 44.444%,
-    color-mix(in oklab, var(--pg-to) 50%, var(--pg-from))
-    0 55.556%,
-    color-mix(in oklab, var(--pg-to) 62.5%, var(--pg-from))
-    0 66.667%,
-    color-mix(in oklab, var(--pg-to) 75%, var(--pg-from))
-    0 77.778%,
-    color-mix(in oklab, var(--pg-to) 87.5%, var(--pg-from))
-    0 88.889%,
+    var(--pg-from) 0 max(16.667%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 20%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      1 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 40%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      2 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 60%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      3 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 80%, var(--pg-from)) 0
+    min(83.333%, 100% - var(--pg-edge)),
     var(--pg-to) 0;
 }
 
 @utility px-gradient-steps-12 {
   --px-gradient-steps:
-    var(--pg-from) 0 8.333%,
-    color-mix(in oklab, var(--pg-to) 9.091%, var(--pg-from))
-    0 16.667%,
-    color-mix(in oklab, var(--pg-to) 18.182%, var(--pg-from))
-    0 25%,
-    color-mix(in oklab, var(--pg-to) 27.273%, var(--pg-from))
-    0 33.333%,
-    color-mix(in oklab, var(--pg-to) 36.364%, var(--pg-from))
-    0 41.667%,
-    color-mix(in oklab, var(--pg-to) 45.455%, var(--pg-from))
-    0 50%,
-    color-mix(in oklab, var(--pg-to) 54.545%, var(--pg-from))
-    0 58.333%,
-    color-mix(in oklab, var(--pg-to) 63.636%, var(--pg-from))
-    0 66.667%,
-    color-mix(in oklab, var(--pg-to) 72.727%, var(--pg-from))
-    0 75%,
-    color-mix(in oklab, var(--pg-to) 81.818%, var(--pg-from))
-    0 83.333%,
-    color-mix(in oklab, var(--pg-to) 90.909%, var(--pg-from))
-    0 91.667%,
+    var(--pg-from) 0 max(8.333%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 9.091%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      1 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 18.182%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      2 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 27.273%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      3 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 36.364%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      4 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 45.455%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      5 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 54.545%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      6 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 63.636%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      7 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 72.727%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      8 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 81.818%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      9 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 90.909%, var(--pg-from)) 0 min(
+      91.667%,
+      100% -
+      var(--pg-edge)
+    ),
     var(--pg-to) 0;
 }
 
 /* Click ripple for the default Button with effect="ripple": a pixel circle
-   (an 8x8 cell disc) that grows from the press point in stepped frames and
-   fades out. Size and position come from the component; its colour is the
-   text colour. */
+   (an 8x8 cell disc) that grows from nothing at the press point, then
+   shrinks slightly as it fades out (see the keyframes). Size and position
+   come from the component; its colour is the text colour. It sits in a
+   px-ripple-layer, which clips it to the face (the px-ring ::after box)
+   so it never touches the border or focus ring around the face. */
+@utility px-ripple-layer {
+  position: absolute;
+  inset: var(--px-face-offset, var(--px-ring-width, 2px));
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: var(--px-shape, none);
+}
+
 @utility px-ripple {
   position: absolute;
-  z-index: -1;
   pointer-events: none;
   background: currentColor;
   clip-path: polygon(
@@ -1072,47 +1265,24 @@
     25% 12.5%
   );
   translate: -50% -50%;
-  animation: pixel-ripple 350ms step-end forwards;
+  animation: pixel-ripple 500ms linear forwards;
 }
 
-/* Eight held frames (step-end holds each keyframe until the next). The
-   scale grows with the square of the frame number, so the first frame is
-   only 1/64 of the full size and the ripple speeds up as it spreads. */
+/* Grow: an ease-in-out from nothing, so the first frames stay small.
+   Fade: once it fills the face it shrinks back a little as it fades. */
 @keyframes pixel-ripple {
-  0% {
-    scale: 0.0156;
+  from {
+    scale: 0;
     opacity: 0.45;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.3, 1);
   }
-  12.5% {
-    scale: 0.0625;
-    opacity: 0.3937;
-  }
-  25% {
-    scale: 0.1406;
-    opacity: 0.3375;
-  }
-  37.5% {
-    scale: 0.25;
-    opacity: 0.2812;
-  }
-  50% {
-    scale: 0.3906;
-    opacity: 0.225;
-  }
-  62.5% {
-    scale: 0.5625;
-    opacity: 0.1688;
-  }
-  75% {
-    scale: 0.7656;
-    opacity: 0.1125;
-  }
-  87.5% {
+  65% {
     scale: 1;
-    opacity: 0.0563;
+    opacity: 0.35;
+    animation-timing-function: ease-in;
   }
-  100% {
-    scale: 1;
+  to {
+    scale: 0.8;
     opacity: 0;
   }
 }
@@ -1187,30 +1357,30 @@
 }
 
 :root {
-  --background: #f5f7fa;
-  --foreground: #1a2238;
-  --card: #e3eaf2;
-  --card-foreground: #1a2238;
-  --popover: #fffbe6;
-  --popover-foreground: #1a2238;
-  --primary: #3a5ba0;
-  --primary-foreground: #fffbe6;
-  --secondary: #f7c873;
-  --secondary-foreground: #1a2238;
-  --muted: #e5e5df;
-  --muted-foreground: #3a5ba0;
-  --accent: #6ea3c1;
-  --accent-foreground: #fffbe6;
-  --destructive: #2d1e2f;
-  --destructive-foreground: #fffbe6;
-  --border: #b0b8c1;
-  --input: #6ea3c1;
-  --ring: #f7c873;
-  --chart-1: oklch(0.4815 0.1178 263.3758);
-  --chart-2: oklch(0.8567 0.1164 81.0092);
-  --chart-3: oklch(0.6896 0.0714 234.0387);
-  --chart-4: oklch(0.7791 0.0156 251.1926);
-  --chart-5: oklch(0.2611 0.0376 322.5267);
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(0.99 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --primary: oklch(0 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.44 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --destructive: oklch(0.63 0.19 23.03);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.94 0 0);
+  --ring: oklch(0 0 0);
+  --chart-1: oklch(0.81 0.17 75.35);
+  --chart-2: oklch(0.55 0.22 264.53);
+  --chart-3: oklch(0.72 0 0);
+  --chart-4: oklch(0.92 0 0);
+  --chart-5: oklch(0.56 0 0);
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -1254,30 +1424,30 @@
 }
 
 .dark {
-  --background: #181a24;
-  --foreground: #e6eaf3;
-  --card: #23243a;
-  --card-foreground: #e6eaf3;
-  --popover: #23243a;
-  --popover-foreground: #ffe066;
-  --primary: #3a5ba0;
-  --primary-foreground: #ffe066;
-  --secondary: #ffe066;
-  --secondary-foreground: #23243a;
-  --muted: #1d1e2f;
-  --muted-foreground: #7a88a1;
-  --accent: #bccdf0;
-  --accent-foreground: #181a24;
-  --destructive: #a04a6c;
-  --destructive-foreground: #ffe066;
-  --border: #2d2e3e;
-  --input: #3a5ba0;
-  --ring: #ffe066;
-  --chart-1: oklch(0.4815 0.1178 263.3758);
-  --chart-2: oklch(0.9097 0.144 95.112);
-  --chart-3: oklch(0.6896 0.0714 234.0387);
-  --chart-4: oklch(0.6243 0.0412 262.0375);
-  --chart-5: oklch(0.528 0.12 357.113);
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.23 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.69 0.2 23.91);
+  --destructive-foreground: oklch(0 0 0);
+  --border: oklch(0.26 0 0);
+  --input: oklch(0.32 0 0);
+  --ring: oklch(0.72 0 0);
+  --chart-1: oklch(0.81 0.17 75.35);
+  --chart-2: oklch(0.58 0.21 260.84);
+  --chart-3: oklch(0.56 0 0);
+  --chart-4: oklch(0.44 0 0);
+  --chart-5: oklch(0.92 0 0);
   --sidebar: var(--popover);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
