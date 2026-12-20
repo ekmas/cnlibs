@@ -132,9 +132,13 @@ function PreviewSection({
   );
 }
 
+// The preview is a container (`preview`) whose font size is 1rem × --ui-scale
+// (its children set theirs back to 1rem), so its em-based breakpoints grow
+// with the Size setting: four columns side by side when they fit, else two
+// by two, else one.
 export function ThemePreview() {
   return (
-    <div className="flex w-full flex-col gap-8 bg-background p-6 px-border-md px-rounded-md text-foreground [--pixel-size:6px] sm:p-10">
+    <div className="@container/preview flex w-full flex-col gap-8 bg-background p-6 px-border-md px-rounded-md text-foreground [--pixel-size:6px] [font-size:calc(1rem*var(--ui-scale,1))] max-sm:p-4 sm:p-10 *:[font-size:1rem]">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm">Primary</Button>
         <Button size="sm" variant="secondary">
@@ -155,7 +159,7 @@ export function ThemePreview() {
         <Badge variant="destructive">Destructive</Badge>
       </div>
 
-      <div className="flex flex-col gap-8 xl:flex-row">
+      <div className="@min-[54em]/preview:flex grid @min-[30em]/preview:grid-cols-2 @min-[54em]/preview:flex-row gap-8 *:min-w-0">
         <div className="flex flex-1 flex-col gap-8">
           <PreviewSection title="Project">
             <div className="flex items-center gap-3">
@@ -163,7 +167,7 @@ export function ThemePreview() {
                 <PackageIcon className="size-4" />
               </div>
               <div className="text-sm">
-                <p className="font-medium">8bit/ui</p>
+                <p className="font-medium">pixel/cnlibs</p>
                 <p className="text-muted-foreground">
                   Pixel-cornered components
                 </p>
