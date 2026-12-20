@@ -12,8 +12,14 @@ import {
   StackedBarChartExample,
 } from "@/components/charts/chart-examples";
 import { ChartInstallCommand } from "@/components/charts/chart-install-command";
+import { InlineCode } from "@/components/docs/inline-code";
 import { InstallTabs } from "@/components/docs/install-tabs";
 import { VariantSection } from "@/components/docs/variant-section";
+import { PagePanel } from "@/components/page-panel";
+import {
+  PageTransition,
+  SectionTransition,
+} from "@/components/page-transition";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { DocVariant } from "@/content/docs/registry";
@@ -27,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 // Forked from upstream dither-kit and self-hosted in this repo's own registry
-// (apps/8bit/components/dither-kit, compiled by scripts/generate-registry.mjs
+// (apps/pixel/components/dither-kit, compiled by scripts/generate-registry.mjs
 // into public/r/dither-kit/*.json) rather than installed straight from
 // tripwire.sh, because palette.ts here reads colors live from this site's own
 // --chart-1..5 (and --destructive/--muted-foreground) theme tokens instead of
@@ -523,88 +529,110 @@ export function RadarChartExample() {
 
 export default function ChartsPage() {
   return (
-    <div className="flex min-h-0 flex-col bg-background px-rounded-md [--pixel-size:0px] sm:h-[calc(100dvh-50px)] sm:[--pixel-size:10px]">
-      <SiteHeader />
-      <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-20 py-10">
-          <div className="mx-auto flex w-full max-w-[800px] flex-col gap-4 px-4 sm:px-6">
-            <header className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <h1 className="font-medium text-3xl tracking-tight">Charts</h1>
-                <p className="text-muted-foreground leading-[1.75]">
-                  Canvas-rendered,{" "}
-                  <a
-                    className="px-underline"
-                    href="https://www.tripwire.sh/dither-kit"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    dither-kit
-                  </a>{" "}
-                  charts by{" "}
-                  <a
-                    className="px-underline"
-                    href="https://www.tripwire.sh"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    tripwire.sh
-                  </a>
-                  .
-                </p>
-              </div>
-              <div className="flex flex-col gap-2">
-                <p className="mx-0.5 text-muted-foreground text-sm">
-                  Install every chart at once:
-                </p>
-                <InstallTabs
-                  url={`${DITHER_KIT_REGISTRY_URL}/dither-kit.json`}
-                />
-              </div>
-            </header>
-          </div>
+    // Framed like every page: the header a cell of its own, the page below
+    // another (PagePanel). On a phone the page grows and the document
+    // scrolls (no h-svh).
+    <SectionTransition>
+      <div className="relative flex min-h-0 flex-col sm:h-[calc(100dvh-50px)]">
+        <SiteHeader />
+        <PagePanel>
+          <PageTransition name="site-page">
+            <main className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto">
+              <div className="flex flex-col gap-20 py-10">
+                <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 sm:px-6">
+                  {/* The text keeps a readable width; the install command
+                      is as wide as it needs to be, so it doesn't scroll. */}
+                  <header className="flex flex-col gap-4">
+                    <div className="flex max-w-2xl flex-col gap-2">
+                      <h1 className="font-medium text-3xl tracking-tight">
+                        Charts
+                      </h1>
+                      <p className="text-muted-foreground leading-[1.75]">
+                        Canvas-rendered,{" "}
+                        <a
+                          className="px-underline"
+                          href="https://www.tripwire.sh/dither-kit"
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          dither-kit
+                        </a>{" "}
+                        charts by{" "}
+                        <a
+                          className="px-underline"
+                          href="https://www.tripwire.sh"
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          tripwire.sh
+                        </a>
+                        .
+                      </p>
+                      <p className="text-muted-foreground leading-[1.75]">
+                        Series colors come from your theme: green, blue, purple,
+                        pink and orange are <InlineCode>--chart-1</InlineCode>{" "}
+                        to <InlineCode>--chart-5</InlineCode>, red is{" "}
+                        <InlineCode>--destructive</InlineCode> and grey{" "}
+                        <InlineCode>--muted-foreground</InlineCode>. With a
+                        neutral theme they're shades of grey.
+                      </p>
+                    </div>
+                    <div className="flex w-fit max-w-full flex-col gap-2">
+                      <p className="mx-0.5 text-muted-foreground text-sm">
+                        Install every chart at once:
+                      </p>
+                      <InstallTabs
+                        url={`${DITHER_KIT_REGISTRY_URL}/dither-kit.json`}
+                      />
+                    </div>
+                  </header>
+                </div>
 
-          <div className="flex flex-col gap-20 px-4 sm:px-6">
-            {FAMILIES.map((family) => (
-              <section className="flex flex-col gap-10" key={family.id}>
-                <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 text-center">
-                  <h2 className="font-heading text-2xl tracking-tight sm:text-3xl">
-                    {family.title}
-                  </h2>
-                  <p className="text-muted-foreground text-sm">
-                    {family.description}
-                  </p>
-                </div>
-                <div className="mx-auto grid w-full grid-cols-1 gap-10 md:grid-cols-2 xl:w-4/5 2xl:w-3/5">
-                  {family.variants.map((variant, index) => {
-                    const isCenteredLast =
-                      family.variants.length % 2 === 1 &&
-                      index === family.variants.length - 1;
-                    return (
-                      <div
-                        className={cn(
-                          isCenteredLast &&
-                            "md:col-span-2 md:mx-auto md:w-[calc(50%-1rem)]"
-                        )}
-                        key={variant.id}
-                      >
-                        <VariantSection variant={variant} />
+                <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 sm:px-6">
+                  {FAMILIES.map((family) => (
+                    <section className="flex flex-col gap-10" key={family.id}>
+                      <div className="flex max-w-2xl flex-col gap-2">
+                        <h2 className="font-heading text-2xl tracking-tight">
+                          {family.title}
+                        </h2>
+                        <p className="text-muted-foreground text-sm">
+                          {family.description}
+                        </p>
                       </div>
-                    );
-                  })}
+                      <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-2">
+                        {family.variants.map((variant, index) => {
+                          // An odd one out takes the whole row.
+                          const isWideLast =
+                            family.variants.length % 2 === 1 &&
+                            index === family.variants.length - 1;
+                          return (
+                            <div
+                              className={cn(
+                                "min-w-0",
+                                isWideLast && "lg:col-span-2"
+                              )}
+                              key={variant.id}
+                            >
+                              <VariantSection variant={variant} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="flex justify-center">
+                        <ChartInstallCommand
+                          name={family.title.replace(CHART_SUFFIX_PATTERN, "")}
+                          url={`${DITHER_KIT_REGISTRY_URL}/${family.registryName}.json`}
+                        />
+                      </div>
+                    </section>
+                  ))}
                 </div>
-                <div className="mx-auto">
-                  <ChartInstallCommand
-                    name={family.title.replace(CHART_SUFFIX_PATTERN, "")}
-                    url={`${DITHER_KIT_REGISTRY_URL}/${family.registryName}.json`}
-                  />
-                </div>
-              </section>
-            ))}
-          </div>
-        </div>
-        <SiteFooter />
-      </main>
-    </div>
+              </div>
+              <SiteFooter />
+            </main>
+          </PageTransition>
+        </PagePanel>
+      </div>
+    </SectionTransition>
   );
 }
