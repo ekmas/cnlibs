@@ -6,7 +6,7 @@ import { docsNav } from "@/content/docs/manifest";
 import { getDocsPager } from "@/lib/docs";
 
 const TITLE = "Components";
-const DESCRIPTION = "Every component in the 8bit registry.";
+const DESCRIPTION = "Every component in the pixel/cnlibs registry.";
 
 export const metadata: Metadata = {
   description: DESCRIPTION,

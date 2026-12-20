@@ -1,21 +1,47 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DocsPager } from "@/components/docs/docs-pager";
 import { DocsShell } from "@/components/docs/docs-shell";
+import { InlineCode } from "@/components/docs/inline-code";
+import { InstallTabs } from "@/components/docs/install-tabs";
 import { getDocsPager } from "@/lib/docs";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Styling";
-const DESCRIPTION = "How the pixel-corner styling system works under the hood.";
+const DESCRIPTION = "Change colors, corners and sizes.";
 
 export const metadata: Metadata = {
   description: DESCRIPTION,
   title: TITLE,
 };
 
-const LAYERS_DIAGRAM = `element background   ← the FOCUS RING (transparent until :focus-visible)
-::after  (z: -2)     ← the FACE, inset 2px, clipped to --px-shape
-::before (z: -1)     ← the BORDER, a polygon with a hole punched in it
-button text          ← content paints above all of them`;
+const ONE_COMPONENT = `// Bigger pixels, so bigger corners
+<Card className="[--pixel-size:8px]" />
+
+// A different fill
+<Button className="[--px-bg:var(--chart-2)]">Save</Button>
+
+// A different border
+<Input className="[--px-border-color:var(--primary)]" />
+
+// A different focus ring
+<Button className="[--px-ring-color:var(--chart-1)]">Save</Button>`;
+
+const OWN_ELEMENT = `<div className="bg-card p-4 px-rounded-md px-border-md [--pixel-size:4px]">
+  A panel with pixel corners and a pixel border
+</div>`;
+
+const SCALE_ROOT = `:root {
+  --ui-scale: 1.25;
+}`;
+
+const SCALE_SECTION = `<div className="[--ui-scale:1.25]">
+  {/* everything in here is drawn 25% bigger */}
+</div>`;
+
+const textClassName = "text-base text-muted-foreground leading-relaxed";
+const h2ClassName = "font-medium text-xl tracking-tight";
 
 export default function DocsStylingPage() {
   const { next, prev } = getDocsPager("/docs/styling");
@@ -24,115 +50,111 @@ export default function DocsStylingPage() {
     <DocsShell>
       <header className="flex flex-col gap-2">
         <h1 className="font-medium text-3xl tracking-tight">{TITLE}</h1>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          {DESCRIPTION}
-        </p>
+        <p className={textClassName}>{DESCRIPTION}</p>
       </header>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-xl tracking-tight">The constraint</h2>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            clip-path
-          </code>{" "}
-          clips everything an element paints — background, borders, shadows, and
-          every pseudo-element. Nothing can draw outside the clipped silhouette.
-          So plain borders get notched off at each corner step, and rings
-          (box-shadows drawn outside the box) vanish entirely. Every visual has
-          to live inside the silhouette as a layer.
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="colors">
+        <h2 className={h2ClassName}>Colors</h2>
+        <p className={textClassName}>
+          Components read your theme's CSS variables (
+          <InlineCode>--primary</InlineCode>, <InlineCode>--border</InlineCode>{" "}
+          and the rest), like shadcn/ui. Edit them in your global CSS, or
+          install another theme from the{" "}
+          <Link className="px-underline" href="/theme">
+            theme page
+          </Link>
+          .
         </p>
       </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-xl tracking-tight">The shape</h2>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          One polygon traces the staircase corners, sized by{" "}
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            --pixel-size
-          </code>{" "}
-          (
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            px-rounded-sm
-          </code>
-          /
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            -md
-          </code>
-          ). It's used as the element's{" "}
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            clip-path
-          </code>
-          , and published as{" "}
-          <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-            --px-shape
-          </code>{" "}
-          so every other layer can reuse the exact same geometry.
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="one-component">
+        <h2 className={h2ClassName}>Change one component</h2>
+        <p className={textClassName}>
+          Set these variables in its <InlineCode>className</InlineCode>:
         </p>
-      </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-xl tracking-tight">The layers</h2>
-        <CodeBlock code={LAYERS_DIAGRAM} />
-        <ul className="flex flex-col gap-2 text-base leading-relaxed">
+        <ul className="flex list-disc flex-col gap-2 ps-6 text-base text-muted-foreground leading-relaxed">
           <li>
-            <span className="font-medium">Ring.</span>{" "}
-            <span className="text-muted-foreground">
-              The element's own{" "}
-              <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-                background
-              </code>{" "}
-              fills the whole silhouette, but the face and border cover all of
-              it except an outer 2px gutter. On{" "}
-              <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-                :focus-visible
-              </code>
-              , that background becomes the ring color, so only a 2px band
-              lights up — following the pixel corners exactly, because it{" "}
-              <em>is</em> the silhouette's edge. This is why variants set face
-              color through{" "}
-              <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-                --px-bg
-              </code>{" "}
-              instead of{" "}
-              <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-                bg-*
-              </code>
-              : the background is reserved for the ring.
-            </span>
+            <InlineCode>--pixel-size</InlineCode>: the size of one pixel, so of
+            the corners.
           </li>
           <li>
-            <span className="font-medium">Face.</span>{" "}
-            <span className="text-muted-foreground">
-              A pseudo-element inset by the ring width, clipped to{" "}
-              <code className="inline-block bg-muted px-2 px-border-md px-rounded-md py-0.5 font-mono text-xs [--pixel-size:3px] [--px-border-color:color-mix(in_oklab,var(--foreground)_50%,transparent)]">
-                --px-shape
-              </code>{" "}
-              at its own smaller size. Hover only ever touches the face, so it
-              physically can't spill past the border.
-            </span>
+            <InlineCode>--px-bg</InlineCode>: the fill of buttons, toggles,
+            tabs, badges and the select trigger. Use it instead of{" "}
+            <InlineCode>bg-*</InlineCode>, which these components keep for the
+            focus ring. Inputs and menu items take <InlineCode>bg-*</InlineCode>{" "}
+            as usual.
           </li>
           <li>
-            <span className="font-medium">Border.</span>{" "}
-            <span className="text-muted-foreground">
-              One polygon that traces the outer silhouette clockwise, then the
-              same silhouette shrunk by 2px counter-clockwise. The opposite
-              winding punches a hole, leaving a 2px picture frame that hugs the
-              staircase at any thickness.
-            </span>
+            <InlineCode>--px-border-color</InlineCode>: the border.
+          </li>
+          <li>
+            <InlineCode>--px-ring-color</InlineCode>: the focus ring.
           </li>
         </ul>
+        <CodeBlock code={ONE_COMPONENT} />
       </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-xl tracking-tight">The seam fix</h2>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          Layers overlap instead of abutting — the face slides under the border,
-          and the ring runs under everything. Two clipped edges meeting exactly
-          leave a sub-pixel antialiasing gap (a visible hairline); an edge
-          sitting over a continuous layer beneath can't.
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="own-elements">
+        <h2 className={h2ClassName}>Your own elements</h2>
+        <p className={textClassName}>
+          The utilities work on any element. See{" "}
+          <Link className="px-underline" href="/docs/pixel-utilities">
+            Pixel Utilities
+          </Link>{" "}
+          for all of them.
         </p>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          One polygon, declared once, worn three ways — clip, face, and
-          hollowed-out frame — stacked so every boundary is an overlap, never a
-          joint.
+        <CodeBlock code={OWN_ELEMENT} />
+      </section>
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="avoid">
+        <h2 className={h2ClassName}>What not to use</h2>
+        <p className={textClassName}>
+          Each component is cut to its pixel shape, which also cuts off anything
+          drawn outside it. So <InlineCode>rounded-*</InlineCode>,{" "}
+          <InlineCode>border</InlineCode>, <InlineCode>ring-*</InlineCode>,{" "}
+          <InlineCode>outline</InlineCode> and <InlineCode>shadow-*</InlineCode>{" "}
+          don't show, or show cut. Use <InlineCode>px-rounded-*</InlineCode>,{" "}
+          <InlineCode>px-border-*</InlineCode> and{" "}
+          <InlineCode>px-ring</InlineCode> instead.
         </p>
       </section>
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="scaling">
+        <h2 className={h2ClassName}>Scaling</h2>
+        <p className={textClassName}>
+          Optional: one variable, <InlineCode>--ui-scale</InlineCode>, sizes
+          every component (spacing, text and corners), keeping pixels crisp.
+        </p>
+        <InstallTabs url={`${SITE_URL}/r/ui-scale.json`} />
+        <p className={textClassName}>
+          Set it in your global CSS (1.25 is 25% bigger):
+        </p>
+        <CodeBlock code={SCALE_ROOT} />
+        <p className={textClassName}>Or for part of a page:</p>
+        <CodeBlock code={SCALE_SECTION} />
+        <p className={textClassName}>
+          Text scales through the <InlineCode>text-*</InlineCode> classes, so
+          give text that has none (the browser's 16px){" "}
+          <InlineCode>text-base</InlineCode>. In your own arbitrary values,
+          write spacing as <InlineCode>--spacing(4)</InlineCode>, not{" "}
+          <InlineCode>var(--spacing)</InlineCode>, so it follows a scaled part
+          of the page. A pixel style keeps its pixel size at any scale, and the
+          Switch and the Slider's thumb keep their size.
+        </p>
+      </section>
+
+      <section className="flex scroll-mt-20 flex-col gap-3" id="how-it-works">
+        <h2 className={h2ClassName}>How it works</h2>
+        <p className={textClassName}>
+          Every pixel shape is one <InlineCode>clip-path</InlineCode> polygon,
+          its staircase sized by <InlineCode>--pixel-size</InlineCode>. Inside
+          it, <InlineCode>::before</InlineCode> draws the border and{" "}
+          <InlineCode>::after</InlineCode> the fill (
+          <InlineCode>--px-bg</InlineCode>), and the element's own background
+          shows as a thin band around them when it's focused: the focus ring.
+        </p>
+      </section>
+
       <DocsPager next={next} prev={prev} />
     </DocsShell>
   );

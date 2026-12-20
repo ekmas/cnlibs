@@ -5,6 +5,24 @@ import { useSyncExternalStore } from "react";
 export const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
+/** How each package manager runs a package's binary without installing it. */
+export const RUNNERS: Record<PackageManager, (bin: string) => string> = {
+  pnpm: (bin) => `pnpm dlx ${bin}`,
+  npm: (bin) => `npx ${bin}`,
+  yarn: (bin) => `yarn dlx ${bin}`,
+  bun: (bin) => `bunx --bun ${bin}`,
+};
+
+/** How each package manager adds packages to a project. */
+export const INSTALLERS: Record<PackageManager, string> = {
+  pnpm: "pnpm add",
+  npm: "npm install",
+  yarn: "yarn add",
+  bun: "bun add",
+};
+
+// Still named for the library's old name (8bit), so saved settings survive
+// the rename.
 const STORAGE_KEY = "8bit-package-manager";
 const DEFAULT_PACKAGE_MANAGER: PackageManager = "pnpm";
 
