@@ -41,12 +41,13 @@ function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
   return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
 }
 
+// Above dialogs (z-50), so a toast shown from one isn't behind its backdrop.
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "fixed inset-x-4 bottom-4 z-50 mx-auto flex w-auto max-w-[calc(100%-2rem)] flex-col outline-none sm:inset-x-auto sm:right-4 sm:w-[22.5rem]",
+        "fixed inset-x-4 bottom-4 z-[100] mx-auto flex w-auto max-w-[calc(100%-2rem)] flex-col outline-none sm:inset-x-auto sm:right-4 sm:w-[calc(22.5rem*var(--ui-scale,1))]",
         className
       )}
       {...props}
@@ -77,7 +78,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "relative flex h-full items-start gap-3 overflow-hidden p-4 pr-10 transition-opacity duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "relative flex h-full items-start gap-3 overflow-hidden p-4 pe-10 transition-opacity duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
         className
       )}
       {...props}
@@ -129,8 +130,8 @@ function ToastClose({ className, ...props }: ToastPrimitive.Close.Props) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      className={cn("absolute top-1/2 right-2 -translate-y-1/2", className)}
-      render={<Button size="icon-xs" variant="ghost" />}
+      className={cn("absolute top-1/2 end-2 -translate-y-1/2", className)}
+      render={<Button press="static" size="icon-xs" variant="ghost" />}
       {...props}
     >
       <XIcon />
