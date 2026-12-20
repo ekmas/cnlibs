@@ -3,16 +3,18 @@
   "name": "input",
   "type": "registry:ui",
   "title": "Input",
-  "description": "Input component from the 8bit UI library.",
+  "description": "Input component from the pixel UI library.",
   "dependencies": [
-    "@base-ui/react"
+    "@base-ui/react@^1.6.0"
+  ],
+  "registryDependencies": [
+    "https://pixel.cnlibs.com/r/pixel-utilities.json"
   ],
   "files": [
     {
-      "path": "apps/8bit/components/ui/input.tsx",
-      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\";\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction Input({ className, type, ...props }: React.ComponentProps<\"input\">) {\n  return (\n    <div\n      data-slot=\"input-wrapper\"\n      className={cn(\n        \"px-rounded-sm px-border-sm [--pixel-size:3px] [--px-border-color:var(--input)] has-[input:focus-visible]:[--px-border-color:var(--ring)] has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:[--px-border-color:var(--destructive)]\",\n        className\n      )}\n    >\n      <InputPrimitive\n        type={type}\n        data-slot=\"input\"\n        className=\"h-9 w-full min-w-0 bg-transparent px-2.5 py-1 text-base transition-[color] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm\"\n        {...props}\n      />\n    </div>\n  );\n}\n\nexport { Input };\n",
-      "type": "registry:ui",
-      "target": "~/components/ui/input.tsx"
+      "path": "apps/pixel/components/ui/input.tsx",
+      "content": "import { Input as InputPrimitive } from \"@base-ui/react/input\";\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\n// The text sits half a spacing step further in than the corner is deep (the\n// picked shape's pixels per corner, --pxt-md-n, times --px), at least px-3, so\n// a big corner never crowds it.\nfunction Input({ className, type, ...props }: React.ComponentProps<\"input\">) {\n  return (\n    <div\n      data-slot=\"input-wrapper\"\n      className={cn(\n        \"px-rounded-md px-border-md [--pixel-size:4px] [--px-border-color:var(--input)] has-[input:focus-visible]:[--px-border-color:var(--ring)] has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:[--px-border-color:var(--destructive)]\",\n        className\n      )}\n    >\n      <InputPrimitive\n        type={type}\n        data-slot=\"input\"\n        className=\"h-9 w-full min-w-0 bg-transparent text-ellipsis px-[max(--spacing(3),calc(var(--px)*var(--pxt-md-n,3)_+_--spacing(0.5)))] py-1 text-base transition-[color] outline-none file:me-3 file:inline-flex file:h-7 file:border-0 file:border-e-(length:--px) file:border-border file:bg-transparent file:pe-3 file:text-sm file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm\"\n        {...props}\n      />\n    </div>\n  );\n}\n\nexport { Input };\n",
+      "type": "registry:ui"
     }
   ]
 }

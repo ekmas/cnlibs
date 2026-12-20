@@ -3,13 +3,15 @@
   "name": "skeleton",
   "type": "registry:ui",
   "title": "Skeleton",
-  "description": "Skeleton component from the 8bit UI library.",
+  "description": "Skeleton component from the pixel UI library.",
+  "registryDependencies": [
+    "https://pixel.cnlibs.com/r/pixel-utilities.json"
+  ],
   "files": [
     {
-      "path": "apps/8bit/components/ui/skeleton.tsx",
-      "content": "import { cn } from \"@/lib/utils\";\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\n        \"animate-pixel-skeleton px-rounded-sm [--pixel-size:5px]\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Skeleton };\n",
-      "type": "registry:ui",
-      "target": "~/components/ui/skeleton.tsx"
+      "path": "apps/pixel/components/ui/skeleton.tsx",
+      "content": "import { cn } from \"@/lib/utils\";\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\n        \"animate-pixel-skeleton bg-muted px-rounded-sm [--pixel-size:2px] [--px-size-override:initial]\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Skeleton };\n",
+      "type": "registry:ui"
     }
   ],
   "css": {
