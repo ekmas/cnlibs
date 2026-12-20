@@ -10,7 +10,14 @@ import { VariantSection } from "@/components/docs/variant-section";
 import { Button } from "@/components/ui/button";
 import { docsNav } from "@/content/docs/manifest";
 import { docs } from "@/content/docs/registry";
-import { getComponentSource, getDocsPager } from "@/lib/docs";
+import {
+  getComponentDependencies,
+  getComponentSource,
+  getComponentUses,
+  getDocsPager,
+  getExamplePackages,
+  getExampleSource,
+} from "@/lib/docs";
 
 interface DocPageProps {
   params: Promise<{ slug: string }>;
@@ -41,7 +48,25 @@ export default async function DocPage({ params }: DocPageProps) {
   const doc = await load();
   const { next, prev } = getDocsPager(`/docs/${slug}`);
   const manualCode = await getComponentSource(slug);
-  const [firstVariant, ...restVariants] = doc.variants;
+  const dependencies = await getComponentDependencies(slug);
+  const uses = await getComponentUses(slug);
+  // Variants backed by an example file show that file's source, and every
+  // variant lists the packages its code needs beyond its components'.
+  const variants = await Promise.all(
+    doc.variants.map(async (variant) => {
+      const code =
+        variant.code ??
+        (variant.source
+          ? ((await getExampleSource(variant.source)) ?? undefined)
+          : undefined);
+      return {
+        ...variant,
+        code,
+        packages: code ? await getExamplePackages(code) : [],
+      };
+    })
+  );
+  const [firstVariant, ...restVariants] = variants;
   const usageCode = firstVariant?.code;
   const tocItems = [
     { id: "installation", title: "Installation" },
@@ -56,7 +81,7 @@ export default async function DocPage({ params }: DocPageProps) {
     <DocsShell
       toc={
         tocItems.length > 1 ? (
-          <aside className="sticky top-12 hidden h-[calc(100dvh-9.5rem)] w-48 shrink-0 xl:block">
+          <aside className="sticky top-12 @min-[44em]/docs:block hidden h-[calc(100dvh-9.5rem)] w-48 shrink-0">
             <DocsToc items={tocItems} title={doc.title} />
           </aside>
         ) : null
@@ -78,6 +103,7 @@ export default async function DocPage({ params }: DocPageProps) {
                   target="_blank"
                 />
               }
+              className="dark:[--px-bg:var(--background)]"
               size="sm"
               variant="outline"
             >
@@ -92,7 +118,12 @@ export default async function DocPage({ params }: DocPageProps) {
       ) : null}
       <section className="flex scroll-mt-20 flex-col gap-3" id="installation">
         <h2 className="font-medium text-xl tracking-tight">Installation</h2>
-        <InstallSection manualCode={manualCode} slug={slug} />
+        <InstallSection
+          dependencies={dependencies}
+          manualCode={manualCode}
+          slug={slug}
+          uses={uses}
+        />
       </section>
       {usageCode ? (
         <UsageSection code={usageCode} note={doc.usageNote} />

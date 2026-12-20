@@ -14,21 +14,16 @@ export const links = {
 export const usageNote = {
   code: `import { Toaster } from "@/components/ui/toast";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function App() {
   return (
-    <html lang="en">
-      <body>
-        {children}
-        <Toaster />
-      </body>
-    </html>
+    <>
+      {/* your app */}
+      <Toaster />
+    </>
   );
 }`,
-  description: "Add the Toaster component to your app's layout.tsx.",
+  description:
+    "Render the Toaster once, at the root of your app (in Next.js, the root layout).",
 };
 
 export const variants: DocVariant[] = [

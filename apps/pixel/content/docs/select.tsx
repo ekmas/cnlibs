@@ -1,3 +1,9 @@
+import { SelectAlignItemDemo } from "@/components/docs/examples/select-align-item-demo";
+import { SelectDisabledDemo } from "@/components/docs/examples/select-disabled-demo";
+import { SelectInvalidDemo } from "@/components/docs/examples/select-invalid-demo";
+import { SelectRtlDemo } from "@/components/docs/examples/select-rtl-demo";
+import { SelectScrollableDemo } from "@/components/docs/examples/select-scrollable-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Select,
   SelectContent,
@@ -117,5 +123,46 @@ export function SelectGroupedDemo() {
       </Select>
     ),
     title: "Grouped",
+  },
+  {
+    description:
+      "Use alignItemWithTrigger on SelectContent to control whether the selected item aligns with the trigger. When true (default), the popup positions so the selected item appears over the trigger. When false, the popup aligns to the trigger edge.",
+    id: "align-item",
+    preview: <SelectAlignItemDemo />,
+    source: "select-align-item-demo",
+    title: "Align Item With Trigger",
+  },
+  {
+    description: "A select with many items that scrolls.",
+    id: "scrollable",
+    preview: <SelectScrollableDemo />,
+    source: "select-scrollable-demo",
+    title: "Scrollable",
+  },
+  {
+    id: "disabled",
+    preview: <SelectDisabledDemo />,
+    source: "select-disabled-demo",
+    title: "Disabled",
+  },
+  {
+    description:
+      "Add the data-invalid attribute to the Field component and the aria-invalid attribute to the SelectTrigger component to show an error state.",
+    id: "invalid",
+    preview: <SelectInvalidDemo />,
+    source: "select-invalid-demo",
+    title: "Invalid",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <SelectRtlDemo />
+      </RtlPreview>
+    ),
+    source: "select-rtl-demo",
+    title: "RTL",
   },
 ];

@@ -1,3 +1,9 @@
+import { DialogCloseButtonDemo } from "@/components/docs/examples/dialog-close-button-demo";
+import { DialogNoCloseButtonDemo } from "@/components/docs/examples/dialog-no-close-button-demo";
+import { DialogRtlDemo } from "@/components/docs/examples/dialog-rtl-demo";
+import { DialogScrollableContentDemo } from "@/components/docs/examples/dialog-scrollable-content-demo";
+import { DialogStickyFooterDemo } from "@/components/docs/examples/dialog-sticky-footer-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -145,5 +151,45 @@ export function DialogFormDemo() {
       </Dialog>
     ),
     title: "Form",
+  },
+  {
+    description: "Replace the default close control with your own button.",
+    id: "close-button",
+    preview: <DialogCloseButtonDemo />,
+    source: "dialog-close-button-demo",
+    title: "Custom Close Button",
+  },
+  {
+    description: "Use showCloseButton={false} to hide the close button.",
+    id: "no-close-button",
+    preview: <DialogNoCloseButtonDemo />,
+    source: "dialog-no-close-button-demo",
+    title: "No Close Button",
+  },
+  {
+    description: "Keep actions visible while the content scrolls.",
+    id: "sticky-footer",
+    preview: <DialogStickyFooterDemo />,
+    source: "dialog-sticky-footer-demo",
+    title: "Sticky Footer",
+  },
+  {
+    description: "Long content can scroll while the header stays in view.",
+    id: "scrollable-content",
+    preview: <DialogScrollableContentDemo />,
+    source: "dialog-scrollable-content-demo",
+    title: "Scrollable Content",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <DialogRtlDemo />
+      </RtlPreview>
+    ),
+    source: "dialog-rtl-demo",
+    title: "RTL",
   },
 ];

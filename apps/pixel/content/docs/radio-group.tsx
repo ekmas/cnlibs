@@ -1,3 +1,9 @@
+import { RadioGroupChoiceCardDemo } from "@/components/docs/examples/radio-group-choice-card-demo";
+import { RadioGroupDescriptionDemo } from "@/components/docs/examples/radio-group-description-demo";
+import { RadioGroupFieldsetDemo } from "@/components/docs/examples/radio-group-fieldset-demo";
+import { RadioGroupInvalidDemo } from "@/components/docs/examples/radio-group-invalid-demo";
+import { RadioGroupRtlDemo } from "@/components/docs/examples/radio-group-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { DocVariant } from "@/content/docs/registry";
@@ -87,5 +93,49 @@ export function RadioGroupDisabledDemo() {
       </RadioGroup>
     ),
     title: "Disabled",
+  },
+  {
+    description:
+      "Radio group items with a description using the Field component.",
+    id: "description",
+    preview: <RadioGroupDescriptionDemo />,
+    source: "radio-group-description-demo",
+    title: "Description",
+  },
+  {
+    description:
+      "Use FieldLabel to wrap the entire Field for a clickable card-style selection.",
+    id: "choice-card",
+    preview: <RadioGroupChoiceCardDemo />,
+    source: "radio-group-choice-card-demo",
+    title: "Choice Card",
+  },
+  {
+    description:
+      "Use FieldSet and FieldLegend to group radio items with a label and description.",
+    id: "fieldset",
+    preview: <RadioGroupFieldsetDemo />,
+    source: "radio-group-fieldset-demo",
+    title: "Fieldset",
+  },
+  {
+    description:
+      "Use aria-invalid on RadioGroupItem and data-invalid on Field to show validation errors.",
+    id: "invalid",
+    preview: <RadioGroupInvalidDemo />,
+    source: "radio-group-invalid-demo",
+    title: "Invalid",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <RadioGroupRtlDemo />
+      </RtlPreview>
+    ),
+    source: "radio-group-rtl-demo",
+    title: "RTL",
   },
 ];

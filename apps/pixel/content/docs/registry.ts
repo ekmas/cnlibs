@@ -8,6 +8,10 @@ export interface DocVariant {
   id: string;
   /** Rendered in the Preview tab. */
   preview?: ReactNode;
+  /** An example file in components/docs/examples (without `.tsx`), read at
+   * build time for the Code tab when `code` isn't given. Keeps the shown
+   * code identical to what the preview renders. */
+  source?: string;
   title: string;
 }
 

@@ -1,3 +1,7 @@
+import { TableActionsDemo } from "@/components/docs/examples/table-actions-demo";
+import { TableFooterDemo } from "@/components/docs/examples/table-footer-demo";
+import { TableRtlDemo } from "@/components/docs/examples/table-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Table,
   TableBody,
@@ -121,5 +125,33 @@ export function TableDemo() {
       </Table>
     ),
     title: "Default",
+  },
+  {
+    description:
+      "Use the <TableFooter /> component to add a footer to the table.",
+    id: "footer",
+    preview: <TableFooterDemo />,
+    source: "table-footer-demo",
+    title: "Footer",
+  },
+  {
+    description:
+      "A table showing actions for each row using a <DropdownMenu /> component.",
+    id: "actions",
+    preview: <TableActionsDemo />,
+    source: "table-actions-demo",
+    title: "Actions",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <TableRtlDemo />
+      </RtlPreview>
+    ),
+    source: "table-rtl-demo",
+    title: "RTL",
   },
 ];

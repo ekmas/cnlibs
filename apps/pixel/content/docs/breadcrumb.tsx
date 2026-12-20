@@ -1,3 +1,10 @@
+import { BreadcrumbBasicDemo } from "@/components/docs/examples/breadcrumb-basic-demo";
+import { BreadcrumbDropdownDemo } from "@/components/docs/examples/breadcrumb-dropdown-demo";
+import { BreadcrumbEllipsisDemo } from "@/components/docs/examples/breadcrumb-ellipsis-demo";
+import { BreadcrumbLinkDemo } from "@/components/docs/examples/breadcrumb-link-demo";
+import { BreadcrumbRtlDemo } from "@/components/docs/examples/breadcrumb-rtl-demo";
+import { BreadcrumbSeparatorDemo } from "@/components/docs/examples/breadcrumb-separator-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -115,5 +122,56 @@ export function BreadcrumbDemo() {
       </Breadcrumb>
     ),
     title: "Default",
+  },
+  {
+    description: "A basic breadcrumb with a home link and a components link.",
+    id: "basic",
+    preview: <BreadcrumbBasicDemo />,
+    source: "breadcrumb-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "Use a custom component as children for <BreadcrumbSeparator /> to create a custom separator.",
+    id: "separator",
+    preview: <BreadcrumbSeparatorDemo />,
+    source: "breadcrumb-separator-demo",
+    title: "Custom separator",
+  },
+  {
+    description:
+      "You can compose <BreadcrumbItem /> with a <DropdownMenu /> to create a dropdown in the breadcrumb.",
+    id: "dropdown",
+    preview: <BreadcrumbDropdownDemo />,
+    source: "breadcrumb-dropdown-demo",
+    title: "Dropdown",
+  },
+  {
+    description:
+      "To use your router's link component, pass it to the render prop on <BreadcrumbLink />. This uses Next.js's Link; React Router's, TanStack Router's and others work the same way.",
+    id: "link",
+    preview: <BreadcrumbLinkDemo />,
+    source: "breadcrumb-link-demo",
+    title: "Link component",
+  },
+  {
+    description:
+      "We provide a <BreadcrumbEllipsis /> component to show a collapsed state when the breadcrumb is too long.",
+    id: "ellipsis",
+    preview: <BreadcrumbEllipsisDemo />,
+    source: "breadcrumb-ellipsis-demo",
+    title: "Collapsed",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <BreadcrumbRtlDemo />
+      </RtlPreview>
+    ),
+    source: "breadcrumb-rtl-demo",
+    title: "RTL",
   },
 ];

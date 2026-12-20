@@ -1,3 +1,6 @@
+import { HoverCardRtlDemo } from "@/components/docs/examples/hover-card-rtl-demo";
+import { HoverCardSidesDemo } from "@/components/docs/examples/hover-card-sides-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import {
   HoverCard,
@@ -26,10 +29,10 @@ import {
 export function HoverCardDemo() {
   return (
     <HoverCard>
-      <HoverCardTrigger render={<Button variant="ghost">@8bit</Button>} />
+      <HoverCardTrigger render={<Button variant="ghost">@pixel</Button>} />
       <HoverCardContent>
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-heading">@8bit</p>
+          <p className="text-sm font-heading">@pixel</p>
           <p className="text-sm text-muted-foreground">
             Pixel-cornered components for React, built on Base UI.
           </p>
@@ -43,10 +46,10 @@ export function HoverCardDemo() {
     id: "default",
     preview: (
       <HoverCard>
-        <HoverCardTrigger render={<Button variant="ghost">@8bit</Button>} />
+        <HoverCardTrigger render={<Button variant="ghost">@pixel</Button>} />
         <HoverCardContent>
           <div className="flex flex-col gap-1">
-            <p className="font-heading text-sm">@8bit</p>
+            <p className="font-heading text-sm">@pixel</p>
             <p className="text-muted-foreground text-sm">
               Pixel-cornered components for React, built on Base UI.
             </p>
@@ -55,5 +58,24 @@ export function HoverCardDemo() {
       </HoverCard>
     ),
     title: "Default",
+  },
+  {
+    description: 'styleName="base-nova"',
+    id: "sides",
+    preview: <HoverCardSidesDemo />,
+    source: "hover-card-sides-demo",
+    title: "Sides",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <HoverCardRtlDemo />
+      </RtlPreview>
+    ),
+    source: "hover-card-rtl-demo",
+    title: "RTL",
   },
 ];

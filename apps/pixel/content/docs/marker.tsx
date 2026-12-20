@@ -1,4 +1,10 @@
 import { CircleCheckIcon, CircleIcon } from "lucide-react";
+import { MarkerBorderDemo } from "@/components/docs/examples/marker-border-demo";
+import { MarkerIconDemo } from "@/components/docs/examples/marker-icon-demo";
+import { MarkerLinkButtonDemo } from "@/components/docs/examples/marker-link-button-demo";
+import { MarkerShimmerDemo } from "@/components/docs/examples/marker-shimmer-demo";
+import { MarkerStatusDemo } from "@/components/docs/examples/marker-status-demo";
+import { MarkerVariantsDemo } from "@/components/docs/examples/marker-variants-demo";
 import { Button } from "@/components/ui/button";
 import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import type { DocVariant } from "@/content/docs/registry";
@@ -86,5 +92,53 @@ export function MarkerSeparatorDemo() {
       </div>
     ),
     title: "Separator",
+  },
+  {
+    description:
+      "Use variant to switch between an inline marker, bordered row, and labeled separator.",
+    id: "variants",
+    preview: <MarkerVariantsDemo />,
+    source: "marker-variants-demo",
+    title: "Variants",
+  },
+  {
+    description:
+      'Set role="status" and include a Spinner for streaming or in-progress markers so updates are announced.',
+    id: "status",
+    preview: <MarkerStatusDemo />,
+    source: "marker-status-demo",
+    title: "Status",
+  },
+  {
+    description:
+      "Add the shimmer utility class to MarkerContent for an animated streaming-text effect. The utility ships with the shadcn package — see the shimmer docs for installation.",
+    id: "shimmer",
+    preview: <MarkerShimmerDemo />,
+    source: "marker-shimmer-demo",
+    title: "Shimmer",
+  },
+  {
+    description:
+      "Use the border variant for status rows that should keep the default marker alignment while separating the next row.",
+    id: "border",
+    preview: <MarkerBorderDemo />,
+    source: "marker-border-demo",
+    title: "Border",
+  },
+  {
+    description:
+      "Use MarkerIcon to render an icon alongside the content. Use flex-col to stack the icon above the content.",
+    id: "icon",
+    preview: <MarkerIconDemo />,
+    source: "marker-icon-demo",
+    title: "With Icon",
+  },
+  {
+    description:
+      "Turn a marker into a link or button with the render prop on Marker.",
+    id: "link-button",
+    preview: <MarkerLinkButtonDemo />,
+    source: "marker-link-button-demo",
+    title: "Links and Buttons",
   },
 ];

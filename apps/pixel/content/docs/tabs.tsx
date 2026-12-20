@@ -1,3 +1,9 @@
+import { TabsDisabledDemo } from "@/components/docs/examples/tabs-disabled-demo";
+import { TabsIconsDemo } from "@/components/docs/examples/tabs-icons-demo";
+import { TabsLineDemo } from "@/components/docs/examples/tabs-line-demo";
+import { TabsRtlDemo } from "@/components/docs/examples/tabs-rtl-demo";
+import { TabsVerticalDemo } from "@/components/docs/examples/tabs-vertical-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -57,5 +63,43 @@ export function TabsDemo() {
       </Tabs>
     ),
     title: "Default",
+  },
+  {
+    description: 'Use the variant="line" prop on TabsList for a line style.',
+    id: "line",
+    preview: <TabsLineDemo />,
+    source: "tabs-line-demo",
+    title: "Line",
+  },
+  {
+    description: 'Use orientation="vertical" for vertical tabs.',
+    id: "vertical",
+    preview: <TabsVerticalDemo />,
+    source: "tabs-vertical-demo",
+    title: "Vertical",
+  },
+  {
+    id: "disabled",
+    preview: <TabsDisabledDemo />,
+    source: "tabs-disabled-demo",
+    title: "Disabled",
+  },
+  {
+    id: "icons",
+    preview: <TabsIconsDemo />,
+    source: "tabs-icons-demo",
+    title: "Icons",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <TabsRtlDemo />
+      </RtlPreview>
+    ),
+    source: "tabs-rtl-demo",
+    title: "RTL",
   },
 ];

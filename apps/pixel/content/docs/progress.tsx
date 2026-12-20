@@ -1,3 +1,6 @@
+import { ProgressControlledDemo } from "@/components/docs/examples/progress-controlled-demo";
+import { ProgressRtlDemo } from "@/components/docs/examples/progress-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Progress,
   ProgressLabel,
@@ -54,5 +57,24 @@ export function ProgressWithLabelDemo() {
       </Progress>
     ),
     title: "With Label",
+  },
+  {
+    description: "A progress bar that can be controlled by a slider.",
+    id: "controlled",
+    preview: <ProgressControlledDemo />,
+    source: "progress-controlled-demo",
+    title: "Controlled",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ProgressRtlDemo />
+      </RtlPreview>
+    ),
+    source: "progress-rtl-demo",
+    title: "RTL",
   },
 ];

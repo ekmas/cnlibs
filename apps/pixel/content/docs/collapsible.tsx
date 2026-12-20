@@ -1,4 +1,9 @@
+import { CollapsibleBasicDemo } from "@/components/docs/examples/collapsible-basic-demo";
 import { CollapsibleDemo } from "@/components/docs/examples/collapsible-demo";
+import { CollapsibleFileTreeDemo } from "@/components/docs/examples/collapsible-file-tree-demo";
+import { CollapsibleRtlDemo } from "@/components/docs/examples/collapsible-rtl-demo";
+import { CollapsibleSettingsDemo } from "@/components/docs/examples/collapsible-settings-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import type { DocVariant } from "@/content/docs/registry";
 
 export const title = "Collapsible";
@@ -37,23 +42,23 @@ export function CollapsibleDemo() {
         </h4>
         <CollapsibleTrigger
           render={
-            <Button className="size-8" size="icon" variant="ghost">
+            <Button size="icon-sm" variant="ghost">
               <ChevronsUpDownIcon />
               <span className="sr-only">Toggle details</span>
             </Button>
           }
         />
       </div>
-      <div className="flex items-center justify-between px-4 px-border-sm px-rounded-sm py-2 text-sm">
+      <div className="flex items-center justify-between px-4 px-border-md px-rounded-md py-2 text-sm">
         <span className="text-muted-foreground">Status</span>
         <span className="font-medium">Shipped</span>
       </div>
       <CollapsibleContent className="flex flex-col gap-2">
-        <div className="px-4 px-border-sm px-rounded-sm py-2 text-sm">
+        <div className="px-4 px-border-md px-rounded-md py-2 text-sm">
           <p className="font-medium">Shipping address</p>
           <p className="text-muted-foreground">100 Market St, San Francisco</p>
         </div>
-        <div className="px-4 px-border-sm px-rounded-sm py-2 text-sm">
+        <div className="px-4 px-border-md px-rounded-md py-2 text-sm">
           <p className="font-medium">Items</p>
           <p className="text-muted-foreground">2x Studio Headphones</p>
         </div>
@@ -66,5 +71,39 @@ export function CollapsibleDemo() {
     id: "default",
     preview: <CollapsibleDemo />,
     title: "Default",
+  },
+  {
+    description: "Use a trigger button to reveal additional settings.",
+    id: "settings",
+    preview: <CollapsibleSettingsDemo />,
+    source: "collapsible-settings-demo",
+    title: "Settings Panel",
+  },
+  {
+    description: 'styleName="base-nova"',
+    id: "basic",
+    preview: <CollapsibleBasicDemo />,
+    source: "collapsible-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "Use nested collapsibles to build a file tree. In a conversation, this is the File Tree pattern.",
+    id: "file-tree",
+    preview: <CollapsibleFileTreeDemo />,
+    source: "collapsible-file-tree-demo",
+    title: "File Tree",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <CollapsibleRtlDemo />
+      </RtlPreview>
+    ),
+    source: "collapsible-rtl-demo",
+    title: "RTL",
   },
 ];

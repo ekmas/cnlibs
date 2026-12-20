@@ -1,3 +1,10 @@
+import { CarouselApiDemo } from "@/components/docs/examples/carousel-api-demo";
+import { CarouselOrientationDemo } from "@/components/docs/examples/carousel-orientation-demo";
+import { CarouselPluginDemo } from "@/components/docs/examples/carousel-plugin-demo";
+import { CarouselRtlDemo } from "@/components/docs/examples/carousel-rtl-demo";
+import { CarouselSizeDemo } from "@/components/docs/examples/carousel-size-demo";
+import { CarouselSpacingDemo } from "@/components/docs/examples/carousel-spacing-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Carousel,
@@ -70,5 +77,56 @@ export function CarouselDemo() {
       </Carousel>
     ),
     title: "Default",
+  },
+  {
+    description:
+      "To set the size of the items, you can use the basis utility class on the <CarouselItem />.",
+    id: "size",
+    preview: <CarouselSizeDemo />,
+    source: "carousel-size-demo",
+    title: "Sizes",
+  },
+  {
+    description:
+      "To set the spacing between the items, we use a pl-[VALUE] utility on the <CarouselItem /> and a negative -ml-[VALUE] on the <CarouselContent />.",
+    id: "spacing",
+    preview: <CarouselSpacingDemo />,
+    source: "carousel-spacing-demo",
+    title: "Spacing",
+  },
+  {
+    description:
+      "Use the orientation prop to set the orientation of the carousel.",
+    id: "orientation",
+    preview: <CarouselOrientationDemo />,
+    source: "carousel-orientation-demo",
+    title: "Orientation",
+  },
+  {
+    description:
+      "Use a state and the setApi prop to get an instance of the carousel API.",
+    id: "api",
+    preview: <CarouselApiDemo />,
+    source: "carousel-api-demo",
+    title: "API",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <CarouselRtlDemo />
+      </RtlPreview>
+    ),
+    source: "carousel-rtl-demo",
+    title: "RTL",
+  },
+  {
+    description: "You can use the plugins prop to add plugins to the carousel.",
+    id: "plugin",
+    preview: <CarouselPluginDemo />,
+    source: "carousel-plugin-demo",
+    title: "Plugins",
   },
 ];

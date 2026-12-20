@@ -1,4 +1,6 @@
 import { DataTableDemo } from "@/components/docs/examples/data-table-demo";
+import { DataTableRtlDemo } from "@/components/docs/examples/data-table-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import type { DocVariant } from "@/content/docs/registry";
 
 export const title = "Data Table";
@@ -202,5 +204,17 @@ export function DataTableDemo() {
     id: "default",
     preview: <DataTableDemo />,
     title: "Default",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <DataTableRtlDemo />
+      </RtlPreview>
+    ),
+    source: "data-table-rtl-demo",
+    title: "RTL",
   },
 ];

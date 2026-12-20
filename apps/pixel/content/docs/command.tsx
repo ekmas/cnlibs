@@ -4,6 +4,12 @@ import {
   SettingsIcon,
   SmileIcon,
 } from "lucide-react";
+import { CommandBasicDemo } from "@/components/docs/examples/command-basic-demo";
+import { CommandGroupsDemo } from "@/components/docs/examples/command-groups-demo";
+import { CommandRtlDemo } from "@/components/docs/examples/command-rtl-demo";
+import { CommandScrollableDemo } from "@/components/docs/examples/command-scrollable-demo";
+import { CommandShortcutsDemo } from "@/components/docs/examples/command-shortcuts-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Command,
   CommandEmpty,
@@ -108,5 +114,44 @@ export function CommandDemo() {
       </Command>
     ),
     title: "Default",
+  },
+  {
+    description: "A simple command menu in a dialog.",
+    id: "basic",
+    preview: <CommandBasicDemo />,
+    source: "command-basic-demo",
+    title: "Basic",
+  },
+  {
+    id: "shortcuts",
+    preview: <CommandShortcutsDemo />,
+    source: "command-shortcuts-demo",
+    title: "Shortcuts",
+  },
+  {
+    description: "A command menu with groups, icons and separators.",
+    id: "groups",
+    preview: <CommandGroupsDemo />,
+    source: "command-groups-demo",
+    title: "Groups",
+  },
+  {
+    description: "Scrollable command menu with multiple items.",
+    id: "scrollable",
+    preview: <CommandScrollableDemo />,
+    source: "command-scrollable-demo",
+    title: "Scrollable",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <CommandRtlDemo />
+      </RtlPreview>
+    ),
+    source: "command-rtl-demo",
+    title: "RTL",
   },
 ];

@@ -1,3 +1,6 @@
+import { SheetNoCloseButtonDemo } from "@/components/docs/examples/sheet-no-close-button-demo";
+import { SheetRtlDemo } from "@/components/docs/examples/sheet-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -123,5 +126,25 @@ export function SheetLeftDemo() {
       </Sheet>
     ),
     title: "Left",
+  },
+  {
+    description:
+      "Use showCloseButton={false} on SheetContent to hide the close button.",
+    id: "no-close-button",
+    preview: <SheetNoCloseButtonDemo />,
+    source: "sheet-no-close-button-demo",
+    title: "No Close Button",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <SheetRtlDemo />
+      </RtlPreview>
+    ),
+    source: "sheet-rtl-demo",
+    title: "RTL",
   },
 ];

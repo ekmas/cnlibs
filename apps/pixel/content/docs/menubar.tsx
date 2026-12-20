@@ -1,3 +1,9 @@
+import { MenubarCheckboxDemo } from "@/components/docs/examples/menubar-checkbox-demo";
+import { MenubarIconsDemo } from "@/components/docs/examples/menubar-icons-demo";
+import { MenubarRadioDemo } from "@/components/docs/examples/menubar-radio-demo";
+import { MenubarRtlDemo } from "@/components/docs/examples/menubar-rtl-demo";
+import { MenubarSubmenuDemo } from "@/components/docs/examples/menubar-submenu-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -139,5 +145,46 @@ export function MenubarDemo() {
       </Menubar>
     ),
     title: "Default",
+  },
+  {
+    description: "Use MenubarCheckboxItem for toggleable options.",
+    id: "checkbox",
+    preview: <MenubarCheckboxDemo />,
+    source: "menubar-checkbox-demo",
+    title: "Checkbox",
+  },
+  {
+    description:
+      "Use MenubarRadioGroup and MenubarRadioItem for single-select options.",
+    id: "radio",
+    preview: <MenubarRadioDemo />,
+    source: "menubar-radio-demo",
+    title: "Radio",
+  },
+  {
+    description:
+      "Use MenubarSub, MenubarSubTrigger, and MenubarSubContent for nested menus.",
+    id: "submenu",
+    preview: <MenubarSubmenuDemo />,
+    source: "menubar-submenu-demo",
+    title: "Submenu",
+  },
+  {
+    id: "icons",
+    preview: <MenubarIconsDemo />,
+    source: "menubar-icons-demo",
+    title: "With Icons",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <MenubarRtlDemo />
+      </RtlPreview>
+    ),
+    source: "menubar-rtl-demo",
+    title: "RTL",
   },
 ];

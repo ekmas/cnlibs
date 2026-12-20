@@ -1,3 +1,10 @@
+import { SkeletonAvatarDemo } from "@/components/docs/examples/skeleton-avatar-demo";
+import { SkeletonCardDemo } from "@/components/docs/examples/skeleton-card-demo";
+import { SkeletonFormDemo } from "@/components/docs/examples/skeleton-form-demo";
+import { SkeletonRtlDemo } from "@/components/docs/examples/skeleton-rtl-demo";
+import { SkeletonTableDemo } from "@/components/docs/examples/skeleton-table-demo";
+import { SkeletonTextDemo } from "@/components/docs/examples/skeleton-text-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -33,5 +40,48 @@ export function SkeletonDemo() {
       </div>
     ),
     title: "Default",
+  },
+  {
+    id: "avatar",
+    preview: <SkeletonAvatarDemo />,
+    source: "skeleton-avatar-demo",
+    title: "Avatar",
+  },
+  {
+    id: "text",
+    preview: <SkeletonTextDemo />,
+    source: "skeleton-text-demo",
+    title: "Text",
+  },
+  {
+    id: "form",
+    preview: <SkeletonFormDemo />,
+    source: "skeleton-form-demo",
+    title: "Form",
+  },
+  {
+    id: "table",
+    preview: <SkeletonTableDemo />,
+    source: "skeleton-table-demo",
+    title: "Table",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <SkeletonRtlDemo />
+      </RtlPreview>
+    ),
+    source: "skeleton-rtl-demo",
+    title: "RTL",
+  },
+  {
+    description: 'styleName="base-nova"',
+    id: "card",
+    preview: <SkeletonCardDemo />,
+    source: "skeleton-card-demo",
+    title: "Card",
   },
 ];

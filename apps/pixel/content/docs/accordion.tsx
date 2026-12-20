@@ -1,9 +1,11 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { AccordionBasicDemo } from "@/components/docs/examples/accordion-basic-demo";
+import { AccordionBordersDemo } from "@/components/docs/examples/accordion-borders-demo";
+import { AccordionCardDemo } from "@/components/docs/examples/accordion-card-demo";
+import { AccordionDemo } from "@/components/docs/examples/accordion-demo";
+import { AccordionDisabledDemo } from "@/components/docs/examples/accordion-disabled-demo";
+import { AccordionMultipleDemo } from "@/components/docs/examples/accordion-multiple-demo";
+import { AccordionRtlDemo } from "@/components/docs/examples/accordion-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import type { DocVariant } from "@/content/docs/registry";
 
 export const title = "Accordion";
@@ -16,160 +18,62 @@ export const links = {
 
 export const variants: DocVariant[] = [
   {
-    code: `import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
-export function AccordionDemo() {
-  return (
-    <Accordion className="w-full max-w-md" defaultValue={["item-1"]}>
-      <AccordionItem value="item-1">
-        <AccordionTrigger>Is it accessible?</AccordionTrigger>
-        <AccordionContent>
-          Yes. It adheres to the WAI-ARIA design pattern.
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="item-2">
-        <AccordionTrigger>Is it styled?</AccordionTrigger>
-        <AccordionContent>
-          Yes. It comes with default styles that match the 8bit aesthetic.
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="item-3">
-        <AccordionTrigger>Is it animated?</AccordionTrigger>
-        <AccordionContent>
-          Yes. Panels animate open and closed by default.
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}`,
     description:
-      "Only one item can be open at a time. Set defaultValue to expand an item initially.",
+      "Only one item can be open at a time. Set defaultValue to open an item on load.",
     id: "default",
-    preview: (
-      <Accordion className="w-full max-w-md" defaultValue={["item-1"]}>
-        <AccordionItem value="item-1">
-          <AccordionTrigger>Is it accessible?</AccordionTrigger>
-          <AccordionContent>
-            Yes. It adheres to the WAI-ARIA design pattern.
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="item-2">
-          <AccordionTrigger>Is it styled?</AccordionTrigger>
-          <AccordionContent>
-            Yes. It comes with default styles that match the 8bit aesthetic.
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="item-3">
-          <AccordionTrigger>Is it animated?</AccordionTrigger>
-          <AccordionContent>
-            Yes. Panels animate open and closed by default.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    ),
+    preview: <AccordionDemo />,
+    source: "accordion-demo",
     title: "Default",
   },
   {
-    code: `import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
-export function AccordionMultipleDemo() {
-  return (
-    <Accordion
-      className="w-full max-w-md"
-      defaultValue={["item-1", "item-2"]}
-      multiple
-    >
-      <AccordionItem value="item-1">
-        <AccordionTrigger>Can multiple items be open?</AccordionTrigger>
-        <AccordionContent>
-          Yes. Pass the multiple prop to allow more than one item open at once.
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="item-2">
-        <AccordionTrigger>Does state persist?</AccordionTrigger>
-        <AccordionContent>
-          Each item tracks its own open state independently.
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}`,
     description:
-      "Pass the multiple prop to allow more than one item to be open at the same time.",
+      "A basic accordion that shows one item at a time. The first item is open by default.",
+    id: "basic",
+    preview: <AccordionBasicDemo />,
+    source: "accordion-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "Use the multiple prop to allow multiple items to be open at the same time.",
     id: "multiple",
-    preview: (
-      <Accordion
-        className="w-full max-w-md"
-        defaultValue={["item-1", "item-2"]}
-        multiple
-      >
-        <AccordionItem value="item-1">
-          <AccordionTrigger>Can multiple items be open?</AccordionTrigger>
-          <AccordionContent>
-            Yes. Pass the multiple prop to allow more than one item open at
-            once.
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="item-2">
-          <AccordionTrigger>Does state persist?</AccordionTrigger>
-          <AccordionContent>
-            Each item tracks its own open state independently.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    ),
+    preview: <AccordionMultipleDemo />,
+    source: "accordion-multiple-demo",
     title: "Multiple",
   },
   {
-    code: `import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-
-export function AccordionDisabledDemo() {
-  return (
-    <Accordion className="w-full max-w-md" defaultValue={["item-1"]}>
-      <AccordionItem value="item-1">
-        <AccordionTrigger>Available item</AccordionTrigger>
-        <AccordionContent>This item can be toggled normally.</AccordionContent>
-      </AccordionItem>
-      <AccordionItem disabled value="item-2">
-        <AccordionTrigger>Disabled item</AccordionTrigger>
-        <AccordionContent>You should not be able to open this.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}`,
-    description: "Set disabled on an item to prevent it from being toggled.",
+    description:
+      "Use the disabled prop on AccordionItem to disable individual items.",
     id: "disabled",
-    preview: (
-      <Accordion className="w-full max-w-md" defaultValue={["item-1"]}>
-        <AccordionItem value="item-1">
-          <AccordionTrigger>Available item</AccordionTrigger>
-          <AccordionContent>
-            This item can be toggled normally.
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem disabled value="item-2">
-          <AccordionTrigger>Disabled item</AccordionTrigger>
-          <AccordionContent>
-            You should not be able to open this.
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    ),
+    preview: <AccordionDisabledDemo />,
+    source: "accordion-disabled-demo",
     title: "Disabled",
+  },
+  {
+    description:
+      "Frame each AccordionItem like a vertical button group: px-border-t-md on the first, px-border-v-mid in between and px-border-v-end on the last, so the lines between items are the frame's own pixel border. The line above an item belongs to the item before it, so every item after the first takes the line's width off its top padding to keep the padding even.",
+    id: "borders",
+    preview: <AccordionBordersDemo />,
+    source: "accordion-borders-demo",
+    title: "Borders",
+  },
+  {
+    description: "Wrap the Accordion in a Card component.",
+    id: "card",
+    preview: <AccordionCardDemo />,
+    source: "accordion-card-demo",
+    title: "Card",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <AccordionRtlDemo />
+      </RtlPreview>
+    ),
+    source: "accordion-rtl-demo",
+    title: "RTL",
   },
 ];

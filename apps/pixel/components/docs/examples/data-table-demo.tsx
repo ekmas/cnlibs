@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-interface Payment {
+export interface Payment {
   amount: number;
   email: string;
   id: string;
@@ -144,6 +144,16 @@ const columns: ColumnDef<Payment>[] = [
   },
   {
     accessorKey: "email",
+    // Long addresses truncate instead of pushing Amount off-screen; the full
+    // address stays in the tooltip.
+    cell: ({ row }) => {
+      const email = row.getValue<string>("email");
+      return (
+        <div className="max-w-56 truncate" title={email}>
+          {email}
+        </div>
+      );
+    },
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Email" />
     ),
@@ -174,11 +184,11 @@ const columns: ColumnDef<Payment>[] = [
   },
 ];
 
-export function DataTableDemo() {
+export function DataTableDemo({ data = payments }: { data?: Payment[] }) {
   return (
     <DataTable
       columns={columns}
-      data={payments}
+      data={data}
       searchKey="email"
       searchPlaceholder="Filter emails..."
     />

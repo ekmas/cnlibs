@@ -1,3 +1,8 @@
+import { PopoverAlignmentsDemo } from "@/components/docs/examples/popover-alignments-demo";
+import { PopoverBasicDemo } from "@/components/docs/examples/popover-basic-demo";
+import { PopoverFormDemo } from "@/components/docs/examples/popover-form-demo";
+import { PopoverRtlDemo } from "@/components/docs/examples/popover-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -127,5 +132,39 @@ export function PopoverDemo() {
       </Popover>
     ),
     title: "Default",
+  },
+  {
+    description: "A simple popover with a header, title, and description.",
+    id: "basic",
+    preview: <PopoverBasicDemo />,
+    source: "popover-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "Use the align prop on PopoverContent to control the horizontal alignment.",
+    id: "alignments",
+    preview: <PopoverAlignmentsDemo />,
+    source: "popover-alignments-demo",
+    title: "Align",
+  },
+  {
+    description: "A popover with form fields inside.",
+    id: "form",
+    preview: <PopoverFormDemo />,
+    source: "popover-form-demo",
+    title: "With Form",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <PopoverRtlDemo />
+      </RtlPreview>
+    ),
+    source: "popover-rtl-demo",
+    title: "RTL",
   },
 ];

@@ -1,3 +1,11 @@
+import { AvatarBadgeDemo } from "@/components/docs/examples/avatar-badge-demo";
+import { AvatarBadgeIconDemo } from "@/components/docs/examples/avatar-badge-icon-demo";
+import { AvatarBasicDemo } from "@/components/docs/examples/avatar-basic-demo";
+import { AvatarDropdownDemo } from "@/components/docs/examples/avatar-dropdown-demo";
+import { AvatarGroupCountDemo } from "@/components/docs/examples/avatar-group-count-demo";
+import { AvatarGroupCountIconDemo } from "@/components/docs/examples/avatar-group-count-icon-demo";
+import { AvatarRtlDemo } from "@/components/docs/examples/avatar-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Avatar,
   AvatarFallback,
@@ -125,5 +133,61 @@ export function AvatarGroupDemo() {
       </AvatarGroup>
     ),
     title: "Group",
+  },
+  {
+    description: "A basic avatar component with an image and a fallback.",
+    id: "basic",
+    preview: <AvatarBasicDemo />,
+    source: "avatar-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "Use the AvatarBadge component to add a badge to the avatar. The badge is positioned at the bottom right of the avatar.",
+    id: "badge",
+    preview: <AvatarBadgeDemo />,
+    source: "avatar-badge-demo",
+    title: "Badge",
+  },
+  {
+    description: "You can also use an icon inside <AvatarBadge>.",
+    id: "badge-icon",
+    preview: <AvatarBadgeIconDemo />,
+    source: "avatar-badge-icon-demo",
+    title: "Badge with Icon",
+  },
+  {
+    description: "Use <AvatarGroupCount> to add a count to the group.",
+    id: "group-count",
+    preview: <AvatarGroupCountDemo />,
+    source: "avatar-group-count-demo",
+    title: "Avatar Group Count",
+  },
+  {
+    description: "You can also use an icon inside <AvatarGroupCount>.",
+    id: "group-count-icon",
+    preview: <AvatarGroupCountIconDemo />,
+    source: "avatar-group-count-icon-demo",
+    title: "Avatar Group with Icon",
+  },
+  {
+    description:
+      "You can use the Avatar component as a trigger for a dropdown menu.",
+    id: "dropdown",
+    preview: <AvatarDropdownDemo />,
+    source: "avatar-dropdown-demo",
+    title: "Dropdown",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <AvatarRtlDemo />
+      </RtlPreview>
+    ),
+    source: "avatar-rtl-demo",
+    title: "RTL",
   },
 ];

@@ -3,6 +3,9 @@ export const gettingStartedNav = [
   { href: "/docs/installation", title: "Installation" },
   { href: "/docs/styling", title: "Styling" },
   { href: "/docs/pixel-utilities", title: "Pixel Utilities" },
+  { href: "/docs/pixel-styles", title: "Pixel Styles" },
+  { href: "/docs/fonts", title: "Fonts" },
+  { href: "/docs/agents", title: "AGENTS.md" },
   { href: "/docs/components", title: "Components" },
 ] as const;
 

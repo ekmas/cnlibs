@@ -1,4 +1,11 @@
 import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
+import { ToggleGroupDisabledDemo } from "@/components/docs/examples/toggle-group-disabled-demo";
+import { ToggleGroupFontWeightSelectorDemo } from "@/components/docs/examples/toggle-group-font-weight-selector-demo";
+import { ToggleGroupOutlineDemo } from "@/components/docs/examples/toggle-group-outline-demo";
+import { ToggleGroupRtlDemo } from "@/components/docs/examples/toggle-group-rtl-demo";
+import { ToggleGroupSizesDemo } from "@/components/docs/examples/toggle-group-sizes-demo";
+import { ToggleGroupVerticalDemo } from "@/components/docs/examples/toggle-group-vertical-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -92,5 +99,51 @@ export function ToggleGroupMultipleDemo() {
       </ToggleGroup>
     ),
     title: "Multiple",
+  },
+  {
+    description: 'Use variant="outline" for an outline style.',
+    id: "outline",
+    preview: <ToggleGroupOutlineDemo />,
+    source: "toggle-group-outline-demo",
+    title: "Outline",
+  },
+  {
+    description: "Use the size prop to change the size of the toggle group.",
+    id: "sizes",
+    preview: <ToggleGroupSizesDemo />,
+    source: "toggle-group-sizes-demo",
+    title: "Size",
+  },
+  {
+    description: 'Use orientation="vertical" for vertical toggle groups.',
+    id: "vertical",
+    preview: <ToggleGroupVerticalDemo />,
+    source: "toggle-group-vertical-demo",
+    title: "Vertical",
+  },
+  {
+    id: "disabled",
+    preview: <ToggleGroupDisabledDemo />,
+    source: "toggle-group-disabled-demo",
+    title: "Disabled",
+  },
+  {
+    description: "A custom toggle group example.",
+    id: "font-weight-selector",
+    preview: <ToggleGroupFontWeightSelectorDemo />,
+    source: "toggle-group-font-weight-selector-demo",
+    title: "Custom",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ToggleGroupRtlDemo />
+      </RtlPreview>
+    ),
+    source: "toggle-group-rtl-demo",
+    title: "RTL",
   },
 ];

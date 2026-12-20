@@ -1,3 +1,7 @@
+import { ResizableHandleDemo } from "@/components/docs/examples/resizable-handle-demo";
+import { ResizableRtlDemo } from "@/components/docs/examples/resizable-rtl-demo";
+import { ResizableVerticalDemo } from "@/components/docs/examples/resizable-vertical-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -23,7 +27,7 @@ export const variants: DocVariant[] = [
 export function ResizableDemo() {
   return (
     <ResizablePanelGroup
-      className="h-48 w-full max-w-md px-rounded-md px-border-md [--pixel-size:5px]"
+      className="min-h-48 w-full max-w-md px-rounded-md px-border-md [--pixel-size:5px]"
       orientation="horizontal"
     >
       <ResizablePanel defaultSize={50}>
@@ -45,7 +49,7 @@ export function ResizableDemo() {
     id: "default",
     preview: (
       <ResizablePanelGroup
-        className="h-48 w-full max-w-md px-border-md px-rounded-md [--pixel-size:5px]"
+        className="min-h-48 w-full max-w-md px-border-md px-rounded-md [--pixel-size:5px]"
         orientation="horizontal"
       >
         <ResizablePanel defaultSize={50}>
@@ -62,5 +66,32 @@ export function ResizableDemo() {
       </ResizablePanelGroup>
     ),
     title: "Default",
+  },
+  {
+    description: 'Use orientation="vertical" for vertical resizing.',
+    id: "vertical",
+    preview: <ResizableVerticalDemo />,
+    source: "resizable-vertical-demo",
+    title: "Vertical",
+  },
+  {
+    description:
+      "Use the withHandle prop on ResizableHandle to show a visible handle.",
+    id: "handle",
+    preview: <ResizableHandleDemo />,
+    source: "resizable-handle-demo",
+    title: "Handle",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ResizableRtlDemo />
+      </RtlPreview>
+    ),
+    source: "resizable-rtl-demo",
+    title: "RTL",
   },
 ];

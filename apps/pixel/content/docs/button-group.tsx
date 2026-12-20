@@ -4,12 +4,14 @@ import {
   ItalicIcon,
   UnderlineIcon,
 } from "lucide-react";
+import { ButtonGroupInputGroupDemo } from "@/components/docs/examples/button-group-input-group-demo";
+import { ButtonGroupNestedDemo } from "@/components/docs/examples/button-group-nested-demo";
+import { ButtonGroupPopoverDemo } from "@/components/docs/examples/button-group-popover-demo";
+import { ButtonGroupRtlDemo } from "@/components/docs/examples/button-group-rtl-demo";
+import { ButtonGroupSelectDemo } from "@/components/docs/examples/button-group-select-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-} from "@/components/ui/button-group";
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -144,28 +146,23 @@ export function ButtonGroupSizeDemo() {
   {
     code: `import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-} from "@/components/ui/button-group";
+import { ButtonGroup } from "@/components/ui/button-group";
 
 export function ButtonGroupSplitDemo() {
   return (
     <ButtonGroup>
       <Button variant="outline">Save</Button>
-      <ButtonGroupSeparator />
       <Button aria-label="More save options" size="icon" variant="outline">
         <ChevronDownIcon />
       </Button>
     </ButtonGroup>
   );
 }`,
-    description: "Use a separator to split a primary action from a menu.",
+    description: "Split a primary action from a menu.",
     id: "split",
     preview: (
       <ButtonGroup>
         <Button variant="outline">Save</Button>
-        <ButtonGroupSeparator />
         <Button aria-label="More save options" size="icon" variant="outline">
           <ChevronDownIcon />
         </Button>
@@ -281,5 +278,47 @@ export function ButtonGroupDropdownDemo() {
       </ButtonGroup>
     ),
     title: "Dropdown Menu",
+  },
+  {
+    description:
+      "Nest <ButtonGroup> components to create button groups with spacing.",
+    id: "nested",
+    preview: <ButtonGroupNestedDemo />,
+    source: "button-group-nested-demo",
+    title: "Nested",
+  },
+  {
+    description:
+      "Wrap an InputGroup component to create complex input layouts.",
+    id: "input-group",
+    preview: <ButtonGroupInputGroupDemo />,
+    source: "button-group-input-group-demo",
+    title: "Input Group",
+  },
+  {
+    description: "Pair with a Select component.",
+    id: "select",
+    preview: <ButtonGroupSelectDemo />,
+    source: "button-group-select-demo",
+    title: "Select",
+  },
+  {
+    description: "Use with a Popover component.",
+    id: "popover",
+    preview: <ButtonGroupPopoverDemo />,
+    source: "button-group-popover-demo",
+    title: "Popover",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ButtonGroupRtlDemo />
+      </RtlPreview>
+    ),
+    source: "button-group-rtl-demo",
+    title: "RTL",
   },
 ];

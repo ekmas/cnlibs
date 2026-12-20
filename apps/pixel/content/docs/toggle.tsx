@@ -1,4 +1,9 @@
 import { BoldIcon, ItalicIcon } from "lucide-react";
+import { ToggleDisabledDemo } from "@/components/docs/examples/toggle-disabled-demo";
+import { ToggleRtlDemo } from "@/components/docs/examples/toggle-rtl-demo";
+import { ToggleSizesDemo } from "@/components/docs/examples/toggle-sizes-demo";
+import { ToggleTextDemo } from "@/components/docs/examples/toggle-text-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Toggle } from "@/components/ui/toggle";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -52,5 +57,36 @@ export function ToggleOutlineDemo() {
       </Toggle>
     ),
     title: "Outline",
+  },
+  {
+    id: "text",
+    preview: <ToggleTextDemo />,
+    source: "toggle-text-demo",
+    title: "With Text",
+  },
+  {
+    description: "Use the size prop to change the size of the toggle.",
+    id: "sizes",
+    preview: <ToggleSizesDemo />,
+    source: "toggle-sizes-demo",
+    title: "Size",
+  },
+  {
+    id: "disabled",
+    preview: <ToggleDisabledDemo />,
+    source: "toggle-disabled-demo",
+    title: "Disabled",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ToggleRtlDemo />
+      </RtlPreview>
+    ),
+    source: "toggle-rtl-demo",
+    title: "RTL",
   },
 ];

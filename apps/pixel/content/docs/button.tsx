@@ -1,4 +1,9 @@
 import { ChevronRightIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import { ButtonGroupDemo } from "@/components/docs/examples/button-group-demo";
+import { ButtonLinkDemo } from "@/components/docs/examples/button-link-demo";
+import { ButtonRenderDemo } from "@/components/docs/examples/button-render-demo";
+import { ButtonRtlDemo } from "@/components/docs/examples/button-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -85,6 +90,18 @@ export function ButtonRippleDemo() {
     id: "ripple",
     preview: <Button effect="ripple">Ripple</Button>,
     title: "Ripple",
+  },
+  {
+    code: `import { Button } from "@/components/ui/button";
+
+export function ButtonStaticDemo() {
+  return <Button press="static">Static</Button>;
+}`,
+    description:
+      'Buttons drop by one pixel while pressed. Add press="static" to keep a button in place. The link variant, any button in a ButtonGroup, and a button that triggers a Collapsible or a Popover stay static.',
+    id: "static",
+    preview: <Button press="static">Static</Button>,
+    title: "Static",
   },
   {
     code: `import { Button } from "@/components/ui/button";
@@ -225,5 +242,39 @@ export function ButtonLoadingDemo() {
       </Button>
     ),
     title: "Loading",
+  },
+  {
+    id: "link",
+    preview: <ButtonLinkDemo />,
+    source: "button-link-demo",
+    title: "Link",
+  },
+  {
+    description:
+      "To create a button group, use the ButtonGroup component. See the Button Group documentation for more details.",
+    id: "group",
+    preview: <ButtonGroupDemo />,
+    source: "button-group-demo",
+    title: "Button Group",
+  },
+  {
+    description:
+      "You can use the buttonVariants helper to make a link look like a button.",
+    id: "render",
+    preview: <ButtonRenderDemo />,
+    source: "button-render-demo",
+    title: "As Link",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ButtonRtlDemo />
+      </RtlPreview>
+    ),
+    source: "button-rtl-demo",
+    title: "RTL",
   },
 ];

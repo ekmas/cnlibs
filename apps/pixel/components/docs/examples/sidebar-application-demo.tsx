@@ -46,7 +46,6 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -135,7 +134,7 @@ function TeamSwitcher() {
                 className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
                 size="lg"
               >
-                <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary px-rounded-sm text-sidebar-primary-foreground [--pixel-size:1px]">
+                <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary px-rounded-md text-sidebar-primary-foreground [--pixel-size:1px]">
                   <activeTeam.logo className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
@@ -165,7 +164,7 @@ function TeamSwitcher() {
                   key={team.name}
                   onClick={handleTeamSelect}
                 >
-                  <div className="flex size-6 items-center justify-center px-border-sm px-rounded-sm [--pixel-size:1px]">
+                  <div className="flex size-6 items-center justify-center px-border-md px-rounded-md [--pixel-size:1px]">
                     <team.logo className="size-3.5 shrink-0" />
                   </div>
                   {team.name}
@@ -175,7 +174,7 @@ function TeamSwitcher() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="gap-2 p-2">
-              <div className="flex size-6 items-center justify-center px-border-sm px-rounded-sm [--pixel-size:1px]">
+              <div className="flex size-6 items-center justify-center px-border-md px-rounded-md [--pixel-size:1px]">
                 <Plus className="size-4" />
               </div>
               <div className="font-medium text-muted-foreground">Add team</div>
@@ -384,21 +383,17 @@ function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 export function SidebarApplicationDemo() {
   return (
-    <div className="h-[480px] w-full overflow-hidden px-border-sm px-rounded-sm">
+    <div className="h-[480px] w-full overflow-hidden px-border-md px-rounded-md">
       <SidebarProvider className="relative h-full min-h-0">
         <AppSidebar className="absolute h-auto" />
         <SidebarInset>
           <header className="flex h-12 shrink-0 items-center gap-2">
             <div className="flex items-center gap-2 px-4">
               <SidebarTrigger className="-ml-1" />
-              <Separator
-                className="mr-2 data-[orientation=vertical]:h-4"
-                orientation="vertical"
-              />
               <Breadcrumb>
                 <BreadcrumbList>
                   <BreadcrumbItem className="hidden md:block">
-                    <BreadcrumbLink href="#">
+                    <BreadcrumbLink href="/docs">
                       Build Your Application
                     </BreadcrumbLink>
                   </BreadcrumbItem>
@@ -412,11 +407,11 @@ export function SidebarApplicationDemo() {
           </header>
           <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
             <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-              <div className="aspect-video bg-muted/50 px-rounded-sm" />
-              <div className="aspect-video bg-muted/50 px-rounded-sm" />
-              <div className="aspect-video bg-muted/50 px-rounded-sm" />
+              <div className="aspect-video bg-muted/50 px-rounded-md" />
+              <div className="aspect-video bg-muted/50 px-rounded-md" />
+              <div className="aspect-video bg-muted/50 px-rounded-md" />
             </div>
-            <div className="min-h-24 flex-1 bg-muted/50 px-rounded-sm" />
+            <div className="min-h-24 flex-1 bg-muted/50 px-rounded-md" />
           </div>
         </SidebarInset>
       </SidebarProvider>

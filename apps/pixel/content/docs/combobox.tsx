@@ -1,8 +1,16 @@
+import { ComboboxAutoHighlightDemo } from "@/components/docs/examples/combobox-auto-highlight-demo";
+import { ComboboxBasicDemo } from "@/components/docs/examples/combobox-basic-demo";
 import { ComboboxClearDemo } from "@/components/docs/examples/combobox-clear-demo";
+import { ComboboxCustomDemo } from "@/components/docs/examples/combobox-custom-demo";
 import { ComboboxDemo } from "@/components/docs/examples/combobox-demo";
 import { ComboboxDisabledDemo } from "@/components/docs/examples/combobox-disabled-demo";
 import { ComboboxGroupsDemo } from "@/components/docs/examples/combobox-groups-demo";
+import { ComboboxInputGroupDemo } from "@/components/docs/examples/combobox-input-group-demo";
+import { ComboboxInvalidDemo } from "@/components/docs/examples/combobox-invalid-demo";
 import { ComboboxMultipleDemo } from "@/components/docs/examples/combobox-multiple-demo";
+import { ComboboxPopupDemo } from "@/components/docs/examples/combobox-popup-demo";
+import { ComboboxRtlDemo } from "@/components/docs/examples/combobox-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import type { DocVariant } from "@/content/docs/registry";
 
 export const title = "Combobox";
@@ -225,5 +233,62 @@ export function ComboboxDisabledDemo() {
     id: "disabled",
     preview: <ComboboxDisabledDemo />,
     title: "Disabled",
+  },
+  {
+    description: "A simple combobox with a list of frameworks.",
+    id: "basic",
+    preview: <ComboboxBasicDemo />,
+    source: "combobox-basic-demo",
+    title: "Basic",
+  },
+  {
+    description: "You can render a custom component inside ComboboxItem.",
+    id: "custom",
+    preview: <ComboboxCustomDemo />,
+    source: "combobox-custom-demo",
+    title: "Custom Items",
+  },
+  {
+    description: "Use the aria-invalid prop to make the combobox invalid.",
+    id: "invalid",
+    preview: <ComboboxInvalidDemo />,
+    source: "combobox-invalid-demo",
+    title: "Invalid",
+  },
+  {
+    description:
+      "Use the autoHighlight prop to automatically highlight the first item on filter.",
+    id: "auto-highlight",
+    preview: <ComboboxAutoHighlightDemo />,
+    source: "combobox-auto-highlight-demo",
+    title: "Auto Highlight",
+  },
+  {
+    description:
+      "You can trigger the combobox from a button or any other component by using the render prop. Move the ComboboxInput inside the ComboboxContent.",
+    id: "popup",
+    preview: <ComboboxPopupDemo />,
+    source: "combobox-popup-demo",
+    title: "Popup",
+  },
+  {
+    description:
+      "You can add an addon to the combobox by using the InputGroupAddon component inside the ComboboxInput.",
+    id: "input-group",
+    preview: <ComboboxInputGroupDemo />,
+    source: "combobox-input-group-demo",
+    title: "Input Group",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ComboboxRtlDemo />
+      </RtlPreview>
+    ),
+    source: "combobox-rtl-demo",
+    title: "RTL",
   },
 ];

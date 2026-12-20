@@ -1,6 +1,12 @@
+import { DatePickerBasicDemo } from "@/components/docs/examples/date-picker-basic-demo";
 import { DatePickerDemo } from "@/components/docs/examples/date-picker-demo";
 import { DatePickerDobDemo } from "@/components/docs/examples/date-picker-dob-demo";
+import { DatePickerInputDemo } from "@/components/docs/examples/date-picker-input-demo";
+import { DatePickerNaturalLanguageDemo } from "@/components/docs/examples/date-picker-natural-language-demo";
 import { DatePickerRangeDemo } from "@/components/docs/examples/date-picker-range-demo";
+import { DatePickerRtlDemo } from "@/components/docs/examples/date-picker-rtl-demo";
+import { DatePickerTimeDemo } from "@/components/docs/examples/date-picker-time-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import type { DocVariant } from "@/content/docs/registry";
 
 export const title = "Date Picker";
@@ -71,5 +77,48 @@ export function DatePickerDobDemo() {
     id: "dob",
     preview: <DatePickerDobDemo />,
     title: "Date of Birth",
+  },
+  {
+    description: "A basic date picker component.",
+    id: "basic",
+    preview: <DatePickerBasicDemo />,
+    source: "date-picker-basic-demo",
+    title: "Basic",
+  },
+  {
+    description:
+      "A date picker component with an input field for selecting a date.",
+    id: "input",
+    preview: <DatePickerInputDemo />,
+    source: "date-picker-input-demo",
+    title: "Input",
+  },
+  {
+    description:
+      "A date picker component with a time input field for selecting a time.",
+    id: "time",
+    preview: <DatePickerTimeDemo />,
+    source: "date-picker-time-demo",
+    title: "Time Picker",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <DatePickerRtlDemo />
+      </RtlPreview>
+    ),
+    source: "date-picker-rtl-demo",
+    title: "RTL",
+  },
+  {
+    description:
+      "This component uses the chrono-node library to parse natural language dates.",
+    id: "natural-language",
+    preview: <DatePickerNaturalLanguageDemo />,
+    source: "date-picker-natural-language-demo",
+    title: "Natural Language Picker",
   },
 ];

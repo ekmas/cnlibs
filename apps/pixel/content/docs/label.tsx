@@ -1,3 +1,6 @@
+import { LabelFieldDemo } from "@/components/docs/examples/label-field-demo";
+import { LabelRtlDemo } from "@/components/docs/examples/label-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { DocVariant } from "@/content/docs/registry";
@@ -32,5 +35,25 @@ export function LabelDemo() {
       </div>
     ),
     title: "Default",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <LabelRtlDemo />
+      </RtlPreview>
+    ),
+    source: "label-rtl-demo",
+    title: "RTL",
+  },
+  {
+    description:
+      "For form fields, use the Field component which includes built-in FieldLabel, FieldDescription, and FieldError components.",
+    id: "label-in-field",
+    preview: <LabelFieldDemo />,
+    source: "label-field-demo",
+    title: "Label in Field",
   },
 ];

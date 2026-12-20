@@ -1,3 +1,6 @@
+import { ScrollAreaHorizontalDemo } from "@/components/docs/examples/scroll-area-horizontal-demo";
+import { ScrollAreaRtlDemo } from "@/components/docs/examples/scroll-area-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { DocVariant } from "@/content/docs/registry";
 
@@ -65,5 +68,25 @@ export function ScrollAreaDemo() {
       </ScrollArea>
     ),
     title: "Default",
+  },
+  {
+    description:
+      'Use ScrollBar with orientation="horizontal" for horizontal scrolling.',
+    id: "horizontal",
+    preview: <ScrollAreaHorizontalDemo />,
+    source: "scroll-area-horizontal-demo",
+    title: "Horizontal",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <ScrollAreaRtlDemo />
+      </RtlPreview>
+    ),
+    source: "scroll-area-rtl-demo",
+    title: "RTL",
   },
 ];

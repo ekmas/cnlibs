@@ -1,4 +1,9 @@
 import { PlusIcon } from "lucide-react";
+import { TooltipDisabledDemo } from "@/components/docs/examples/tooltip-disabled-demo";
+import { TooltipKeyboardDemo } from "@/components/docs/examples/tooltip-keyboard-demo";
+import { TooltipRtlDemo } from "@/components/docs/examples/tooltip-rtl-demo";
+import { TooltipSidesDemo } from "@/components/docs/examples/tooltip-sides-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -82,5 +87,38 @@ export function TooltipIconButtonDemo() {
       </Tooltip>
     ),
     title: "Icon Button",
+  },
+  {
+    description: "Use the side prop to change the position of the tooltip.",
+    id: "sides",
+    preview: <TooltipSidesDemo />,
+    source: "tooltip-sides-demo",
+    title: "Side",
+  },
+  {
+    id: "keyboard",
+    preview: <TooltipKeyboardDemo />,
+    source: "tooltip-keyboard-demo",
+    title: "With Keyboard Shortcut",
+  },
+  {
+    description:
+      "Show a tooltip on a disabled button by wrapping it with a span.",
+    id: "disabled",
+    preview: <TooltipDisabledDemo />,
+    source: "tooltip-disabled-demo",
+    title: "Disabled Button",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <TooltipRtlDemo />
+      </RtlPreview>
+    ),
+    source: "tooltip-rtl-demo",
+    title: "RTL",
   },
 ];

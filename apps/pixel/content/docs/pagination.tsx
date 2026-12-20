@@ -1,3 +1,7 @@
+import { PaginationIconsOnlyDemo } from "@/components/docs/examples/pagination-icons-only-demo";
+import { PaginationRtlDemo } from "@/components/docs/examples/pagination-rtl-demo";
+import { PaginationSimpleDemo } from "@/components/docs/examples/pagination-simple-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   Pagination,
   PaginationContent,
@@ -86,5 +90,32 @@ export function PaginationDemo() {
       </Pagination>
     ),
     title: "Default",
+  },
+  {
+    description: "A simple pagination with only page numbers.",
+    id: "simple",
+    preview: <PaginationSimpleDemo />,
+    source: "pagination-simple-demo",
+    title: "Simple",
+  },
+  {
+    description:
+      "Use just the previous and next buttons without page numbers. This is useful for data tables with a rows per page selector.",
+    id: "icons-only",
+    preview: <PaginationIconsOnlyDemo />,
+    source: "pagination-icons-only-demo",
+    title: "Icons Only",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <PaginationRtlDemo />
+      </RtlPreview>
+    ),
+    source: "pagination-rtl-demo",
+    title: "RTL",
   },
 ];

@@ -1,4 +1,11 @@
 import { InboxIcon } from "lucide-react";
+import { EmptyAvatarDemo } from "@/components/docs/examples/empty-avatar-demo";
+import { EmptyAvatarGroupDemo } from "@/components/docs/examples/empty-avatar-group-demo";
+import { EmptyBackgroundDemo } from "@/components/docs/examples/empty-background-demo";
+import { EmptyInputGroupDemo } from "@/components/docs/examples/empty-input-group-demo";
+import { EmptyOutlineDemo } from "@/components/docs/examples/empty-outline-demo";
+import { EmptyRtlDemo } from "@/components/docs/examples/empty-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -71,5 +78,57 @@ export function EmptyDemo() {
       </Empty>
     ),
     title: "Default",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <EmptyRtlDemo />
+      </RtlPreview>
+    ),
+    source: "empty-rtl-demo",
+    title: "RTL",
+  },
+  {
+    description:
+      "Use the border utility class to create an outline empty state.",
+    id: "outline",
+    preview: <EmptyOutlineDemo />,
+    source: "empty-outline-demo",
+    title: "Outline",
+  },
+  {
+    description:
+      "Use the bg-* and bg-gradient-* utilities to add a background to the empty state.",
+    id: "background",
+    preview: <EmptyBackgroundDemo />,
+    source: "empty-background-demo",
+    title: "Background",
+  },
+  {
+    description:
+      "Use the EmptyMedia component to display an avatar in the empty state.",
+    id: "avatar",
+    preview: <EmptyAvatarDemo />,
+    source: "empty-avatar-demo",
+    title: "Avatar",
+  },
+  {
+    description:
+      "Use the EmptyMedia component to display an avatar group in the empty state.",
+    id: "avatar-group",
+    preview: <EmptyAvatarGroupDemo />,
+    source: "empty-avatar-group-demo",
+    title: "Avatar Group",
+  },
+  {
+    description:
+      "You can add an InputGroup component to the EmptyContent component.",
+    id: "input-group",
+    preview: <EmptyInputGroupDemo />,
+    source: "empty-input-group-demo",
+    title: "InputGroup",
   },
 ];

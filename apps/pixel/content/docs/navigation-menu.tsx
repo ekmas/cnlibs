@@ -1,3 +1,5 @@
+import { NavigationMenuRtlDemo } from "@/components/docs/examples/navigation-menu-rtl-demo";
+import { RtlPreview } from "@/components/docs/language-selector";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -70,5 +72,17 @@ export function NavigationMenuDemo() {
       </NavigationMenu>
     ),
     title: "Default",
+  },
+  {
+    description:
+      "To enable RTL support in shadcn/ui, see the RTL configuration guide.",
+    id: "rtl",
+    preview: (
+      <RtlPreview>
+        <NavigationMenuRtlDemo />
+      </RtlPreview>
+    ),
+    source: "navigation-menu-rtl-demo",
+    title: "RTL",
   },
 ];
