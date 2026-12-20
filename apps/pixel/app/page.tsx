@@ -1,51 +1,75 @@
 import Link from "next/link";
-import { HomeDecorativeColumns } from "@/components/home-decorative-columns-loader";
+import { HomeShowcase } from "@/components/home/home-showcase";
+import { PagePanel } from "@/components/page-panel";
+import {
+  PageTransition,
+  SectionTransition,
+} from "@/components/page-transition";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
+  // Framed like every page: the header a cell of its own, the page below
+  // another (PagePanel). On lg+ the page is
+  // exactly one screen: the hero on the left (scrolling on its own only when
+  // the window is too short for it), the showcase filling the rest. Below lg
+  // the showcase is hidden and the page scrolls if it has to.
   return (
-    <div className="flex h-svh min-h-0 flex-col overflow-y-auto bg-background px-rounded-md [--pixel-size:0px] sm:h-[calc(100dvh-50px)] lg:overflow-hidden sm:[--pixel-size:10px]">
-      <SiteHeader />
-      <main className="lg:items-[unset] lg:justify-[unset] relative flex min-h-[calc(100svh-56px-65px)] items-center justify-center overflow-y-auto px-4 py-12 sm:min-h-[calc(100dvh-50px-56px-69px)] sm:px-10 lg:block lg:overflow-hidden">
-        {/* Hero — pulled out of the column flow and pinned to the corner so
-         * it never fights the columns for width on lg+; it just sits on top.
-         * Below lg the decorative columns are hidden (see
-         * HomeDecorativeColumns), so this is free to become the only
-         * content, and this container scrolls instead of clipping it on
-         * short viewports. */}
-        <div className="static top-12 left-10 z-10 flex max-w-xs flex-col items-center gap-6 bg-background text-center lg:absolute lg:items-start lg:pr-4 lg:pb-10 lg:text-left">
-          <h1 className="font-medium text-3xl tracking-tight sm:text-5xl">
-            8bit/cnlibs
-          </h1>
-          <p className="max-w-md text-muted-foreground">
-            8bit-styled shadcn-based ui library. Copy the code or install with
-            Shadcn CLI.
-          </p>
-          <div className="flex flex-wrap items-center justify-start gap-1 sm:gap-3">
-            <Button nativeButton={false} render={<Link href="/docs" />}>
-              Get started
-            </Button>
-            <Button
-              nativeButton={false}
-              render={
-                <a
-                  href="https://github.com/ekmas/cnlibs/tree/main/apps/8bit"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                />
-              }
-              variant="outline"
-            >
-              View on GitHub
-            </Button>
-          </div>
-        </div>
-
-        <HomeDecorativeColumns />
-      </main>
-      <SiteFooter />
-    </div>
+    <SectionTransition>
+      {/* The page is long HTML (the showcase), and Chrome paints part of it
+          before it has all arrived: the third column and the footer came a
+          frame later and the hero jumped up. This holds the first paint
+          until the end of the page is parsed (React puts it in <head>). */}
+      <link
+        // biome-ignore lint/suspicious/noUnknownAttribute: blocking="render" is HTML's render-blocking attribute, newer than Biome's list.
+        blocking="render"
+        href="#home-end"
+        rel="expect"
+      />
+      <div className="relative flex h-svh min-h-0 flex-col overflow-hidden sm:h-[calc(100dvh-50px)]">
+        <SiteHeader />
+        <PagePanel>
+          <PageTransition name="site-page">
+            <div className="no-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden">
+              <main className="flex flex-1 lg:min-h-0">
+                <section className="no-scrollbar justify-center-safe flex w-full flex-col items-center gap-6 px-6 py-12 text-center sm:px-10 lg:w-[calc(30rem*var(--ui-scale,1))] lg:max-w-[46%] lg:shrink-0 lg:items-start lg:overflow-y-auto lg:py-8 lg:text-start">
+                  <div className="flex flex-col gap-3">
+                    <h1 className="mb-3 font-medium text-5xl tracking-tight sm:text-6xl">
+                      pixel/cnlibs
+                    </h1>
+                    <p className="text-balance text-lg">
+                      Pixel-perfect components based on shadcn/ui.
+                    </p>
+                    <p className="max-w-md text-pretty text-muted-foreground">
+                      Every corner, border and focus ring sits on a real pixel
+                      grid. Base UI inside, the shadcn CLI to install, your CSS
+                      variables to theme.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button nativeButton={false} render={<Link href="/docs" />}>
+                      Get started
+                    </Button>
+                    <Button
+                      nativeButton={false}
+                      render={<Link href="/docs/components" />}
+                      variant="outline"
+                    >
+                      Browse components
+                    </Button>
+                  </div>
+                </section>
+                <div className="relative hidden min-w-0 flex-1 lg:flex">
+                  <HomeShowcase />
+                </div>
+              </main>
+              <SiteFooter />
+              <div hidden id="home-end" />
+            </div>
+          </PageTransition>
+        </PagePanel>
+      </div>
+    </SectionTransition>
   );
 }
