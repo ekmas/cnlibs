@@ -70,9 +70,14 @@ if (
 
 const LIBRARIES = [
   {
-    name: "8bit",
-    uiDir: "apps/8bit/components/ui",
-    hooksDir: "apps/8bit/hooks",
+    name: "pixel",
+    uiDir: "apps/pixel/components/ui",
+    hooksDir: "apps/pixel/hooks",
+    // Every component depends on the pixel-utilities item (the px-* classes
+    // they're drawn with), so `shadcn add` on any one component works in any
+    // shadcn project, with or without one of this library's themes.
+    utilitiesItem: "pixel-utilities",
+    siteUrlModule: "apps/pixel/lib/site.ts",
     // Bundles a ui component's file (and its own dependency chain) into
     // another item's registry entry even though the source file doesn't
     // import it — e.g. breadcrumb's collapsed-items pattern pairs it with
@@ -89,11 +94,9 @@ const LIBRARIES = [
     // existing in the consumer's stylesheet.
     componentUtilities: {
       "button-ripple": {
-        keyframes: ["pixel-ripple"],
         utilities: ["px-ripple-layer", "px-ripple"],
       },
       button: {
-        keyframes: ["pixel-ripple"],
         utilities: [
           "px-gradient",
           "px-gradient-x",
@@ -114,8 +117,8 @@ const LIBRARIES = [
         utilities: ["animate-pixel-spin-dot"],
       },
     },
-    utilitiesSource: "apps/8bit/app/globals.css",
-    outputDir: "apps/8bit/public/r",
+    utilitiesSource: "apps/pixel/app/globals.css",
+    outputDir: "apps/pixel/public/r",
   },
   {
     name: "ascii",
@@ -132,19 +135,19 @@ const LIBRARIES = [
         prefix: "@/components/ascii/",
         dir: "apps/ascii/components/ascii",
         type: "registry:component",
-        target: "~/components/ascii/",
+        target: "components/ascii/",
       },
       {
         prefix: "@/lib/",
         dir: "apps/ascii/lib",
         type: "registry:lib",
-        target: "~/lib/",
+        target: "lib/",
       },
       {
         prefix: "@/registry/",
         dir: "apps/ascii/registry",
         type: "registry:lib",
-        target: "~/registry/",
+        target: "registry/",
       },
     ],
     outputDir: "apps/ascii/public/r",
@@ -170,22 +173,27 @@ const LIBRARIES = [
 
 const THEME_REGISTRIES = [
   {
-    name: "8bit",
-    themesModule: "apps/8bit/registry/themes.ts",
-    siteUrlModule: "apps/8bit/lib/site.ts",
-    outputDir: "apps/8bit/public/r/themes",
+    name: "pixel",
+    themesModule: "apps/pixel/registry/themes.ts",
+    siteUrlModule: "apps/pixel/lib/site.ts",
+    outputDir: "apps/pixel/public/r/themes",
     // Every theme compiles to a registry:style item, so each one carries the
-    // pixel-corner utilities (px-rounded-*, px-border-*, px-ring) that the
-    // rest of the library depends on for its "8-bit" look.
-    utilitiesSource: "apps/8bit/app/globals.css",
-    utilityNamePattern: /^px-(rounded|border|ring)(-|$)/,
-    // Components installed alongside every theme, so `shadcn init` on a
-    // theme scaffolds a project with something already on the page.
-    registryDependencyNames: ["button"],
+    // pixel-corner utilities (px-rounded-*, px-border-*, px-ring, px-line, px-pad) and the
+    // pixel link underline (px-underline) that the rest of the library depends on for its
+    // pixel look.
+    utilitiesSource: "apps/pixel/app/globals.css",
+    utilityNamePattern: /^px-(rounded|border|ring|line|pad|underline)(-|$)/,
+    // Installed with every theme, so one `shadcn init` on a theme makes an
+    // app with the whole look: a component already on the page, and the
+    // pixel font the components are sized for.
+    registryDependencyNames: ["button", "fonts/geist-pixel"],
+    // What the CLI prints after a theme installs: the next step.
+    docs: (siteUrl) =>
+      `pixel/cnlibs is set up: the theme, the pixel utilities, the Geist Pixel font and Button. Add more components with: npx shadcn@latest add ${siteUrl}/r/<name>.json (every one is listed at ${siteUrl}/docs/components).`,
     // Raw (unparsed) text of the same utilities, generated as a plain
     // importable string so the /theme page's "Manual" copy tab can show
     // them without the app itself needing a postcss dependency at runtime.
-    manualCssModule: "apps/8bit/lib/generated/pixel-utilities.ts",
+    manualCssModule: "apps/pixel/lib/generated/pixel-utilities.ts",
   },
   {
     name: "ascii",
@@ -230,9 +238,9 @@ const THEME_REGISTRIES = [
 // exactly like the theme items above do for "button".
 const DITHER_KIT_REGISTRY = {
   name: "dither-kit",
-  dir: "apps/8bit/components/dither-kit",
-  outputDir: "apps/8bit/public/r/dither-kit",
-  siteUrlModule: "apps/8bit/lib/site.ts",
+  dir: "apps/pixel/components/dither-kit",
+  outputDir: "apps/pixel/public/r/dither-kit",
+  siteUrlModule: "apps/pixel/lib/site.ts",
   hookFiles: new Set(["use-chart-dimensions.ts"]),
   // d3-scale/d3-shape ship their types separately — anything resolved as a
   // dependency here that has a types package also needs it listed as a
@@ -313,6 +321,36 @@ function titleCase(kebab) {
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+// Each npm dependency is written with the version range its app is built
+// and tested with (its package.json), e.g. "@tanstack/react-table@^8.21.3".
+// A bare name installs the latest major, which can break a component written
+// for an older one (react-table 9 broke DataTable's types).
+const appPackageVersions = new Map();
+
+function versionedDependencies(appDir, names) {
+  if (!appPackageVersions.has(appDir)) {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, appDir, "package.json"), "utf8")
+    );
+    appPackageVersions.set(appDir, {
+      ...manifest.devDependencies,
+      ...manifest.dependencies,
+    });
+  }
+  const versions = appPackageVersions.get(appDir);
+  return names.map((name) => {
+    const range = versions[name];
+    if (!range) {
+      throw new Error(
+        `${name} is imported by a registry file but isn't in ${appDir}/package.json`
+      );
+    }
+    return `${name}@${range}`;
+  });
+}
+
+const appDirOf = (relativeDir) => relativeDir.split("/").slice(0, 2).join("/");
 
 function packageNameFromSpecifier(specifier) {
   const segments = specifier.split("/");
@@ -436,18 +474,12 @@ function collectFiles(library, roots) {
       // component's registry item is redundant.
       if (specifier.startsWith("@/components/ui/")) {
         const depName = specifier.replace("@/components/ui/", "");
-        resolveLocalFile(
-          `${library.uiDir}/${depName}.tsx`,
-          "registry:ui",
-          `~/components/ui/${depName}.tsx`
-        );
+        // No target: the CLI places ui and hook files by the project's own
+        // aliases (components.json), so they land in src/ when it has one.
+        resolveLocalFile(`${library.uiDir}/${depName}.tsx`, "registry:ui");
       } else if (specifier.startsWith("@/hooks/") && library.hooksDir) {
         const hookName = specifier.replace("@/hooks/", "");
-        resolveLocalFile(
-          `${library.hooksDir}/${hookName}.ts`,
-          "registry:hook",
-          `~/hooks/${hookName}.ts`
-        );
+        resolveLocalFile(`${library.hooksDir}/${hookName}.ts`, "registry:hook");
       } else if (specifier !== "@/lib/utils" && findAlias(library, specifier)) {
         resolveAliasedFile(specifier);
       } else if (isPackageSpecifier(specifier)) {
@@ -464,7 +496,13 @@ function collectFiles(library, roots) {
     }
   }
 
-  return { files: [...files.values()], dependencies: [...dependencies].sort() };
+  return {
+    files: [...files.values()],
+    dependencies: versionedDependencies(
+      appDirOf(library.uiDir),
+      [...dependencies].sort()
+    ),
+  };
 }
 
 function buildItem(library, cssRoot, fileName) {
@@ -473,13 +511,11 @@ function buildItem(library, cssRoot, fileName) {
     {
       relativePath: `${library.uiDir}/${fileName}`,
       type: "registry:ui",
-      target: `~/components/ui/${fileName}`,
     },
     ...(library.extraLocalDependencies?.[componentName] ?? []).map(
       (depName) => ({
         relativePath: `${library.uiDir}/${depName}.tsx`,
         type: "registry:ui",
-        target: `~/components/ui/${depName}.tsx`,
       })
     ),
   ];
@@ -487,6 +523,9 @@ function buildItem(library, cssRoot, fileName) {
 
   const title = titleCase(componentName);
   const utilities = library.componentUtilities?.[componentName];
+  const registryDependencies = library.utilitiesItem
+    ? [`${LIBRARY_SITE_URLS[library.name]}/r/${library.utilitiesItem}.json`]
+    : [];
 
   return {
     name: `${library.name}/${componentName}`,
@@ -496,6 +535,7 @@ function buildItem(library, cssRoot, fileName) {
     title,
     description: `${title} component from the ${library.name} UI library.`,
     ...(dependencies.length > 0 ? { dependencies } : {}),
+    ...(registryDependencies.length > 0 ? { registryDependencies } : {}),
     files,
     ...(utilities ? { css: extractComponentCss(cssRoot, utilities) } : {}),
   };
@@ -548,7 +588,10 @@ function devDependenciesFor(ditherKitRegistry, dependencies) {
   const devDependencies = dependencies
     .map((name) => ditherKitRegistry.typesFor[name])
     .filter(Boolean);
-  return devDependencies.sort();
+  return versionedDependencies(
+    appDirOf(ditherKitRegistry.dir),
+    devDependencies.sort()
+  );
 }
 
 function ditherKitFileType(ditherKitRegistry, fileName) {
@@ -558,11 +601,19 @@ function ditherKitFileType(ditherKitRegistry, fileName) {
   return fileName.endsWith(".tsx") ? "registry:component" : "registry:lib";
 }
 
+// The target is relative to the project's components alias (shadcn 4.7 and
+// later), so the files land together wherever that points:
+// src/components/dither-kit/ in a Vite app, app/components/dither-kit/ in
+// React Router, resources/js/components/dither-kit/ in Laravel. A plain
+// relative target only learns about src/, so it missed React Router's app/;
+// with no target the CLI places files by type, splitting them across lib/
+// and hooks/ (and on Windows it drops the dither-kit/ folder), which breaks
+// their "./" imports of each other.
 function ditherKitFiles(ditherKitRegistry, fileNames) {
   return fileNames.map((fileName) => ({
     path: `${ditherKitRegistry.dir}/${fileName}`,
     type: ditherKitFileType(ditherKitRegistry, fileName),
-    target: `~/components/dither-kit/${fileName}`,
+    target: `@components/dither-kit/${fileName}`,
   }));
 }
 
@@ -579,7 +630,10 @@ async function buildDitherKitItems(ditherKitRegistry) {
     ditherKitRegistry.core
   );
   const coreItem = {
-    dependencies: coreDependencies,
+    dependencies: versionedDependencies(
+      appDirOf(ditherKitRegistry.dir),
+      coreDependencies
+    ),
     description:
       "Shared scales, contexts, axes, tooltip, and the theme-aware color palette every dither-kit chart depends on.",
     devDependencies: devDependenciesFor(ditherKitRegistry, coreDependencies),
@@ -596,7 +650,10 @@ async function buildDitherKitItems(ditherKitRegistry) {
       family.files
     );
     return {
-      dependencies,
+      dependencies: versionedDependencies(
+        appDirOf(ditherKitRegistry.dir),
+        dependencies
+      ),
       description: family.description,
       devDependencies: devDependenciesFor(ditherKitRegistry, dependencies),
       files: ditherKitFiles(ditherKitRegistry, family.files),
@@ -626,6 +683,21 @@ async function buildDitherKitItems(ditherKitRegistry) {
   return [coreItem, ...familyItems, allItem];
 }
 
+const LIBRARY_SITE_URLS = Object.fromEntries(
+  await Promise.all(
+    LIBRARIES.filter((library) => library.siteUrlModule).map(
+      async (library) => [
+        library.name,
+        (
+          await import(
+            pathToFileURL(path.join(REPO_ROOT, library.siteUrlModule)).href
+          )
+        ).SITE_URL,
+      ]
+    )
+  )
+);
+
 const builtItems = LIBRARIES.flatMap((library) => {
   const uiDirAbsolute = path.join(REPO_ROOT, library.uiDir);
   const fileNames = fs
@@ -643,9 +715,30 @@ const builtItems = LIBRARIES.flatMap((library) => {
   ];
 });
 
+// Top-level rules the utilities read, shipped with them: the @supports block
+// declaring --pxd-round (the rounded pixel size every px utility's --pxd
+// uses). It's a top-level rule rather than a @supports inside each utility
+// because the shadcn CLI appended another copy of a nested @supports every
+// time an item was added again; a top-level one it merges.
+function isSharedUtilityRule(node) {
+  if (node.type !== "atrule" || node.name !== "supports") {
+    return false;
+  }
+  let declaresRound = false;
+  node.walkDecls("--pxd-round", () => {
+    declaresRound = true;
+  });
+  return declaresRound;
+}
+
 function buildUtilitiesCss(themeRegistry) {
   const root = parseCssFile(themeRegistry.utilitiesSource);
   const css = {};
+  for (const node of root.nodes) {
+    if (isSharedUtilityRule(node)) {
+      css[`@supports ${node.params}`] = cssNodeToObject(node);
+    }
+  }
   root.walkAtRules("utility", (rule) => {
     if (themeRegistry.utilityNamePattern.test(rule.params)) {
       css[`@utility ${rule.params}`] = cssNodeToObject(rule);
@@ -659,7 +752,9 @@ function buildUtilitiesCss(themeRegistry) {
 // shape — for contexts that just want to display/copy real CSS.
 function buildUtilitiesCssText(themeRegistry) {
   const root = parseCssFile(themeRegistry.utilitiesSource);
-  const rules = [];
+  const rules = root.nodes
+    .filter((node) => isSharedUtilityRule(node))
+    .map((node) => node.toString());
   root.walkAtRules("utility", (rule) => {
     if (themeRegistry.utilityNamePattern.test(rule.params)) {
       rules.push(rule.toString());
@@ -711,7 +806,10 @@ async function writeTestRegistryItem(themeRegistry) {
     css,
   };
 
-  const outPath = path.join(REPO_ROOT, "apps/8bit/public/r/test-registry.json");
+  const outPath = path.join(
+    REPO_ROOT,
+    "apps/pixel/public/r/test-registry.json"
+  );
   fs.writeFileSync(outPath, `${JSON.stringify(compiled, null, 2)}\n`);
   console.log(`Wrote ${path.relative(REPO_ROOT, outPath)}`);
   console.log(`Try: npx shadcn add ${SITE_URL}/r/test-registry.json`);
@@ -836,9 +934,15 @@ async function buildThemeItems(themeRegistry) {
     description: theme.description,
     ...(themeRegistry.extends ? { extends: themeRegistry.extends } : {}),
     ...(themeRegistry.dependencies
-      ? { dependencies: themeRegistry.dependencies }
+      ? {
+          dependencies: versionedDependencies(
+            appDirOf(themeRegistry.outputDir),
+            themeRegistry.dependencies
+          ),
+        }
       : {}),
     ...(registryDependencies.length > 0 ? { registryDependencies } : {}),
+    ...(themeRegistry.docs ? { docs: themeRegistry.docs(SITE_URL) } : {}),
     ...(files.length > 0 ? { files } : {}),
     cssVars: cssVarsFor(theme),
     css,
@@ -902,6 +1006,45 @@ const builtThemeItems = (
 
 const builtDitherKitItems = await buildDitherKitItems(DITHER_KIT_REGISTRY);
 
+// Optional add-on items that are plain data (no files, no parsed CSS),
+// written straight from their module. ui-scale: the --ui-scale variable that
+// sizes every component, opt-in via `shadcn add .../r/ui-scale.json`.
+const ADDON_ITEMS = [
+  {
+    module: "apps/pixel/registry/ui-scale.ts",
+    exportName: "UI_SCALE_ITEM",
+    library: "pixel",
+    outputDir: "apps/pixel/public/r",
+  },
+];
+const builtAddonItems = await Promise.all(
+  ADDON_ITEMS.map(async ({ module, exportName, library, outputDir }) => {
+    const item = (
+      await import(pathToFileURL(path.join(REPO_ROOT, module)).href)
+    )[exportName];
+    return {
+      ...item,
+      name: `${library}/${item.name}`,
+      slug: item.name,
+      outputDir,
+    };
+  })
+);
+
+// pixel-utilities: the px-* utilities alone (what every theme ships, without
+// colors), the registry dependency of every pixel component.
+const pixelThemeRegistry = THEME_REGISTRIES.find((r) => r.name === "pixel");
+builtAddonItems.push({
+  name: "pixel/pixel-utilities",
+  slug: "pixel-utilities",
+  outputDir: "apps/pixel/public/r",
+  type: "registry:style",
+  title: "Pixel utilities",
+  description:
+    "The px-* utilities every pixel/cnlibs component is drawn with: pixel corners (px-rounded-*), borders (px-border-*), focus rings (px-ring), lines, padding and link underlines. Installed with any component or theme.",
+  css: buildUtilitiesCss(pixelThemeRegistry),
+});
+
 const items = [
   ...builtItems.map(({ componentName, outputDir, ...item }) => item),
   // `css` is identical across every theme (it's the shared pixel-corner
@@ -911,6 +1054,9 @@ const items = [
   // still ships in each theme's own public/r/themes/{slug}.json.
   ...builtThemeItems.map(({ slug, outputDir, css, ...item }) => item),
   ...builtDitherKitItems.map(({ slug, ...item }) => item),
+  ...builtAddonItems.map(({ slug, outputDir, css, ...item }) =>
+    slug === "pixel-utilities" ? item : { ...item, ...(css ? { css } : {}) }
+  ),
 ];
 
 const registry = {
@@ -939,6 +1085,9 @@ for (const item of builtItems) {
     title: item.title,
     description: item.description,
     ...(item.dependencies ? { dependencies: item.dependencies } : {}),
+    ...(item.registryDependencies
+      ? { registryDependencies: item.registryDependencies }
+      : {}),
     files: item.files.map((file) => ({
       path: file.path,
       content: readSource(path.join(REPO_ROOT, file.path)),
@@ -960,6 +1109,23 @@ for (const library of LIBRARIES) {
   console.log(`Built ${count} item(s) into ${library.outputDir}`);
 }
 
+for (const { slug, outputDir, name, ...item } of builtAddonItems) {
+  fs.writeFileSync(
+    path.join(REPO_ROOT, outputDir, `${slug}.json`),
+    `${JSON.stringify(
+      {
+        $schema: "https://ui.shadcn.com/schema/registry-item.json",
+        name: slug,
+        ...item,
+      },
+      null,
+      2
+    )}
+`
+  );
+  console.log(`Built ${slug} into ${outputDir}`);
+}
+
 for (const item of builtThemeItems) {
   const dir = path.join(REPO_ROOT, item.outputDir);
   fs.mkdirSync(dir, { recursive: true });
@@ -974,6 +1140,7 @@ for (const item of builtThemeItems) {
     ...(item.registryDependencies
       ? { registryDependencies: item.registryDependencies }
       : {}),
+    ...(item.docs ? { docs: item.docs } : {}),
     ...(item.files
       ? {
           files: item.files.map((file) => ({
