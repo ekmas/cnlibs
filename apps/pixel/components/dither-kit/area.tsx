@@ -7,6 +7,7 @@ import {
   type StrokeVariant,
   useChartPart,
 } from "./chart-context"
+import { warnIfNotInConfig } from "./lib"
 import { SeriesContext } from "./series-context"
 
 export type SeriesProps = {
@@ -35,11 +36,7 @@ function CartesianSeries({
   const ctx = useChartPart(part, kind === "line" ? "line" : "area")
   const { registerSeries, unregisterSeries } = ctx
 
-  if (process.env.NODE_ENV !== "production" && !ctx.config[dataKey]) {
-    console.warn(
-      `<${part} dataKey="${dataKey}" />: "${dataKey}" is not in the chart \`config\`. Add it so the series has a colour and label.`
-    )
-  }
+  warnIfNotInConfig(part, dataKey, ctx.config)
 
   useEffect(() => {
     registerSeries({ dataKey, kind, variant, strokeVariant })

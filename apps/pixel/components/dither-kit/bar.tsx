@@ -6,6 +6,7 @@ import {
   type StrokeVariant,
   useChartPart,
 } from "./chart-context"
+import { warnIfNotInConfig } from "./lib"
 import { SeriesContext } from "./series-context"
 
 export type BarProps = {
@@ -32,11 +33,7 @@ export function Bar({
   const ctx = useChartPart("Bar", "bar")
   const { registerSeries, unregisterSeries } = ctx
 
-  if (process.env.NODE_ENV !== "production" && !ctx.config[dataKey]) {
-    console.warn(
-      `<Bar dataKey="${dataKey}" />: "${dataKey}" is not in the chart \`config\`. Add it so the series has a colour and label.`
-    )
-  }
+  warnIfNotInConfig("Bar", dataKey, ctx.config)
 
   useEffect(() => {
     registerSeries({ dataKey, kind: "bar", variant, strokeVariant })
