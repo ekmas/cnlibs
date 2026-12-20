@@ -1,0 +1,17 @@
+Minecraftia by Andrew Tyler (http://andrewtyler.net), copyright 2014.
+
+Licensed under Creative Commons Attribution-ShareAlike, as the font's own
+license field states (it gives no version; the current one is
+https://creativecommons.org/licenses/by-sa/4.0/).
+(DaFont lists it as "Free for personal use".)
+
+Changes: every glyph moved down 960 units (5 font pixels) onto the baseline,
+with vertical metrics to match (the original draws its letters above the
+baseline with a positive descent), the digital signature removed, and the
+file converted to WOFF2. The modified font is shared under the same license.
+
+----- Original readme -----
+
+The font file in this archive was created by Andrew Tyler www.AndrewTyler.net and font@andrewtyler.net
+
+Use at 12 or 24 px size with anti-alising off for best results.

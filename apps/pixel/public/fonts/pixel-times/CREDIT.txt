@@ -1,0 +1,6 @@
+Pixel Times by Vasily Draigo (Daymarius), copyright 2020.
+
+Free for personal and commercial use (listed as "100% Free" on DaFont:
+https://www.dafont.com/pixel-times.font). Contact: morderdrakonovich@gmail.com
+
+Change: converted from the original TrueType files to WOFF2 (lossless).
