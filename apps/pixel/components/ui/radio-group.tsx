@@ -29,7 +29,9 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         data-slot="radio-group-indicator"
         className="flex size-4 items-center justify-center"
       >
-        <span className="size-1.5 px-rounded-sm [--pixel-size:1px] bg-primary" />
+        {/* The dot is four of the radio's own pixels across (2px × --ui-scale,
+            rounded; never the picked size) with a one-step corner. */}
+        <span className="size-[calc(var(--px)*4)] px-rounded-sm [--pixel-size:2px] [--px-size-override:initial] bg-primary" />
       </RadioPrimitive.Indicator>
     </RadioPrimitive.Root>
   );

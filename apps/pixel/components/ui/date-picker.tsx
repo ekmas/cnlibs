@@ -35,7 +35,7 @@ function DatePicker({
         render={
           <Button
             className={cn(
-              "justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+              "justify-start text-start font-normal data-[empty=true]:text-muted-foreground",
               className
             )}
             data-empty={!date}
@@ -50,7 +50,7 @@ function DatePicker({
       <PopoverContent className="w-auto p-0">
         <Calendar
           captionLayout={captionLayout}
-          className="px-border-md px-rounded-md"
+          className="p-(--px) px-border-md px-rounded-md"
           mode="single"
           onSelect={onDateChange}
           selected={date}
@@ -81,7 +81,7 @@ function DateRangePicker({
         render={
           <Button
             className={cn(
-              "justify-start text-left font-normal data-[empty=true]:text-muted-foreground",
+              "justify-start text-start font-normal data-[empty=true]:text-muted-foreground",
               className
             )}
             data-empty={!dateRange?.from}
@@ -106,7 +106,7 @@ function DateRangePicker({
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
         <Calendar
-          className="px-border-md px-rounded-md"
+          className="p-(--px) px-border-md px-rounded-md"
           mode="range"
           numberOfMonths={2}
           onSelect={onDateRangeChange}

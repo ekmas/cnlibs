@@ -34,7 +34,7 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+        "group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:calc(--spacing(7)+max(0px,var(--px-size-override,0px)-2px*var(--ui-scale,1))*2)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className
@@ -58,13 +58,21 @@ function Calendar({
           defaultClassNames.nav
         ),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          buttonVariants({
+            variant: buttonVariant,
+            size: "icon-sm",
+            press: "static",
+          }),
+          "size-(--cell-size) min-h-0 p-0 select-none aria-disabled:opacity-50",
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          buttonVariants({
+            variant: buttonVariant,
+            size: "icon-sm",
+            press: "static",
+          }),
+          "size-(--cell-size) min-h-0 p-0 select-none aria-disabled:opacity-50",
           defaultClassNames.button_next
         ),
         month_caption: cn(
@@ -93,7 +101,7 @@ function Calendar({
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
         weekdays: cn("flex", defaultClassNames.weekdays),
         weekday: cn(
-          "flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none",
+          "flex-1 rounded-(--cell-radius) text-[length:calc(0.8rem*var(--ui-scale,1))] font-normal text-muted-foreground select-none",
           defaultClassNames.weekday
         ),
         week: cn("mt-2 flex w-full", defaultClassNames.week),
@@ -102,7 +110,7 @@ function Calendar({
           defaultClassNames.week_number_header
         ),
         week_number: cn(
-          "text-[0.8rem] text-muted-foreground select-none",
+          "text-[length:calc(0.8rem*var(--ui-scale,1))] text-muted-foreground select-none",
           defaultClassNames.week_number
         ),
         day: cn(
@@ -122,7 +130,7 @@ function Calendar({
           defaultClassNames.range_end
         ),
         today: cn(
-          "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
+          "rounded-(--cell-radius) text-foreground data-[selected=true]:rounded-none",
           defaultClassNames.today
         ),
         outside: cn(
@@ -189,6 +197,13 @@ function Calendar({
   );
 }
 
+// The day colours follow shadcn/ui's calendar: no fill at rest, --muted for
+// hover, today and the days inside a range (the band behind its ends is
+// --muted too), --primary for the selected days. Today's --muted face is only
+// for an unselected today, so a selected today is --primary like any
+// selected day (it had kept --muted under the primary-foreground text). The focused day shows its
+// own border, so px-ring's ring stays off (it would show through the
+// see-through face).
 function CalendarDayButton({
   className,
   day,
@@ -206,7 +221,8 @@ function CalendarDayButton({
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-sm"
+      press="static"
       data-day={day.date.toLocaleDateString(locale?.code)}
       data-selected-single={
         modifiers.selected &&
@@ -217,8 +233,9 @@ function CalendarDayButton({
       data-range-start={modifiers.range_start}
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
+      data-today={modifiers.today}
       className={cn(
-        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 [--pixel-size:2px] [--px-face-offset:0px] border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:[--px-border-offset:0px] group-data-[focused=true]/day:[--px-border-width:2px] group-data-[focused=true]/day:[--px-border-color:color-mix(in_oklab,var(--ring)_50%,transparent)] group-data-[focused=true]/day:data-[selected-single=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[selected-single=true]:bg-ring group-data-[focused=true]/day:data-[range-start=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[range-start=true]:bg-ring group-data-[focused=true]/day:data-[range-end=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[range-end=true]:bg-ring data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:[--px-bg:var(--primary)] data-[range-end=true]:text-primary-foreground dark:data-[range-end=true]:[--px-bg:var(--primary)] data-[range-middle=true]:rounded-none data-[range-middle=true]:[--px-bg:var(--muted)] data-[range-middle=true]:text-foreground dark:data-[range-middle=true]:[--px-bg:var(--muted)] data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:[--px-bg:var(--primary)] data-[range-start=true]:text-primary-foreground dark:data-[range-start=true]:[--px-bg:var(--primary)] data-[selected-single=true]:[--px-bg:var(--primary)] data-[selected-single=true]:text-primary-foreground dark:data-[selected-single=true]:[--px-bg:var(--primary)] data-[range-end=true]:hover:text-primary-foreground data-[range-start=true]:hover:text-primary-foreground data-[selected-single=true]:hover:text-primary-foreground dark:data-[range-end=true]:hover:text-primary-foreground dark:data-[range-start=true]:hover:text-primary-foreground dark:data-[selected-single=true]:hover:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
+        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 [--pixel-size:2px] [--px-face-offset:0px] border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:[--px-border-offset:0px] group-data-[focused=true]/day:[--px-border-width:2px] group-data-[focused=true]/day:[--px-border-color:color-mix(in_oklab,var(--ring)_50%,transparent)] group-data-[focused=true]/day:data-[selected-single=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[selected-single=true]:bg-ring group-data-[focused=true]/day:data-[range-start=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[range-start=true]:bg-ring group-data-[focused=true]/day:data-[range-end=true]:[--px-face-offset:2px] group-data-[focused=true]/day:data-[range-end=true]:bg-ring data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:[--px-bg:var(--primary)] data-[range-end=true]:text-primary-foreground dark:data-[range-end=true]:[--px-bg:var(--primary)] data-[range-middle=true]:rounded-none [--px-bg:transparent] dark:[--px-bg:transparent] hover:[--px-bg:var(--muted)] dark:hover:[--px-bg:color-mix(in_oklab,var(--muted)_50%,transparent)] [&[data-today=true]:not([data-selected-single=true],[data-range-start=true],[data-range-end=true])]:[--px-bg:var(--muted)] focus-visible:[--px-ring-color:transparent] data-[range-middle=true]:[--px-bg:var(--muted)] data-[range-middle=true]:text-foreground dark:data-[range-middle=true]:[--px-bg:var(--muted)] data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:[--px-bg:var(--primary)] data-[range-start=true]:text-primary-foreground dark:data-[range-start=true]:[--px-bg:var(--primary)] data-[selected-single=true]:[--px-bg:var(--primary)] data-[selected-single=true]:text-primary-foreground dark:data-[selected-single=true]:[--px-bg:var(--primary)] data-[range-end=true]:hover:text-primary-foreground data-[range-start=true]:hover:text-primary-foreground data-[selected-single=true]:hover:text-primary-foreground dark:data-[range-end=true]:hover:text-primary-foreground dark:data-[range-start=true]:hover:text-primary-foreground dark:data-[selected-single=true]:hover:text-primary-foreground dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,
         className
       )}
