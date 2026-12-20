@@ -8,11 +8,16 @@ function Progress({
   className,
   children,
   value,
+  min = 0,
+  max = 100,
   ...props
 }: ProgressPrimitive.Root.Props) {
   return (
     <ProgressPrimitive.Root
-      value={value}
+      max={max}
+      min={min}
+      // Out-of-range values (142%) would otherwise show as such.
+      value={value == null ? value : Math.min(Math.max(value, min), max)}
       data-slot="progress"
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
@@ -29,7 +34,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1.5 w-full items-center overflow-x-hidden px-rounded-sm [--pixel-size:2px] bg-muted",
+        "relative flex h-1.5 w-full items-center overflow-x-hidden px-rounded-sm [--pixel-size:1px] [--px-size-override:initial] bg-muted",
         className
       )}
       data-slot="progress-track"
@@ -65,7 +70,7 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   return (
     <ProgressPrimitive.Value
       className={cn(
-        "ml-auto text-sm text-muted-foreground tabular-nums",
+        "ms-auto text-sm text-muted-foreground tabular-nums",
         className
       )}
       data-slot="progress-value"

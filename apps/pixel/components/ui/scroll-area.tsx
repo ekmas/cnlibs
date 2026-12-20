@@ -1,7 +1,6 @@
 "use client";
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
-import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,7 +13,7 @@ function ScrollArea({
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
       className={cn(
-        "relative px-rounded-sm px-border-sm [--pixel-size:5px]",
+        "relative px-rounded-md px-border-md [--pixel-size:5px]",
         className
       )}
       {...props}

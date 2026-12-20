@@ -97,12 +97,14 @@ function DataTable<TData, TValue>({
 
   const searchColumn = searchKey ? table.getColumn(searchKey) : undefined;
 
+  // Fills its container (min-w-0 lets it shrink in a flex row), so a table
+  // wider than that scrolls in its own frame instead of overflowing.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex w-full min-w-0 flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         {searchColumn ? (
           <Input
-            className="max-w-sm"
+            className="max-w-[calc(var(--container-sm)*var(--ui-scale,1))]"
             onChange={(event) =>
               searchColumn.setFilterValue(event.target.value)
             }
@@ -181,7 +183,7 @@ function DataTableColumnHeader<TData, TValue>({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button className="-ml-3 h-8" size="sm" variant="ghost">
+            <Button className="h-8" press="static" size="sm" variant="ghost">
               <span>{title}</span>
               {column.getIsSorted() === "desc" ? (
                 <ArrowDownIcon />
@@ -264,12 +266,12 @@ function DataTablePagination<TData>({
   table: TanstackTable<TData>;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="flex-1 text-sm text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex-1 text-sm whitespace-nowrap text-muted-foreground">
         {table.getFilteredSelectedRowModel().rows.length} of{" "}
         {table.getFilteredRowModel().rows.length} row(s) selected.
       </div>
-      <div className="flex items-center gap-6 lg:gap-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:gap-x-8">
         <div className="flex items-center gap-2">
           <p className="text-sm">Rows per page</p>
           <Select
@@ -310,7 +312,7 @@ function DataTablePagination<TData>({
             variant="outline"
           >
             <span className="sr-only">Go to previous page</span>
-            <ChevronLeftIcon />
+            <ChevronLeftIcon className="rtl:rotate-180" />
           </Button>
           <Button
             disabled={!table.getCanNextPage()}
@@ -319,7 +321,7 @@ function DataTablePagination<TData>({
             variant="outline"
           >
             <span className="sr-only">Go to next page</span>
-            <ChevronRightIcon />
+            <ChevronRightIcon className="rtl:rotate-180" />
           </Button>
           <Button
             className="hidden lg:flex"

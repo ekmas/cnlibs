@@ -30,7 +30,14 @@ function Message({
   );
 }
 
-function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
+// An empty avatar slot (a grouped message after the first) holds an invisible
+// box sized like the default Avatar, pixel corner room included, so its
+// content lines up with the messages that show an avatar.
+function MessageAvatar({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="message-avatar"
@@ -39,7 +46,14 @@ function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
         className
       )}
       {...props}
-    />
+    >
+      {children ?? (
+        <span
+          aria-hidden="true"
+          className="invisible size-8 px-rounded-sm [--pixel-size:2px]"
+        />
+      )}
+    </div>
   );
 }
 
