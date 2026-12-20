@@ -135,7 +135,7 @@
       padding: 2rem;
     }
 
-    ul.libraries li:not(.bit) {
+    ul.libraries li:not(.pixel) {
       border: 1px solid var(--muted);
       border-radius: 1rem;
     }
@@ -158,11 +158,11 @@
       border-radius: 1rem;
     }
 
-    ul.libraries .bit {
+    ul.libraries .pixel {
       position: relative;
     }
 
-    ul.libraries .bit .left {
+    ul.libraries .pixel .left {
       position: absolute;
       top: 10px;
       left: 0px;
@@ -171,7 +171,7 @@
       background: var(--fg);
     }
 
-    ul.libraries .bit .right {
+    ul.libraries .pixel .right {
       position: absolute;
       top: 10px;
       right: 0px;
@@ -180,7 +180,7 @@
       background: var(--fg);
     }
 
-    ul.libraries .bit .top {
+    ul.libraries .pixel .top {
       position: absolute;
       top: 0px;
       left: 10px;
@@ -189,7 +189,7 @@
       background: var(--fg);
     }
 
-    ul.libraries .bit .bottom {
+    ul.libraries .pixel .bottom {
       position: absolute;
       bottom: 0px;
       left: 10px;
@@ -198,7 +198,7 @@
       background: var(--fg);
     }
 
-    ul.libraries .bit .top-left,
+    ul.libraries .pixel .top-left,
     .top-right,
     .bottom-left,
     .bottom-right {
@@ -208,27 +208,27 @@
       background: var(--fg);
     }
 
-    ul.libraries .bit .top-left {
+    ul.libraries .pixel .top-left {
       top: 5px;
       left: 5px;
     }
 
-    ul.libraries .bit .top-right {
+    ul.libraries .pixel .top-right {
       top: 5px;
       right: 5px;
     }
 
-    ul.libraries .bit .bottom-left {
+    ul.libraries .pixel .bottom-left {
       bottom: 5px;
       left: 5px;
     }
 
-    ul.libraries .bit .bottom-right {
+    ul.libraries .pixel .bottom-right {
       right: 5px;
       bottom: 5px;
     }
 
-    ul.libraries .bit a {
+    ul.libraries .pixel a {
       --px: var(--pixel-size, 3px);
       --px2: calc(var(--pixel-size, 3px) * 2);
       --pixel-clip: polygon(0 var(--px2),
@@ -261,12 +261,12 @@
       clip-path: var(--pixel-clip);
     }
 
-    ul.libraries .bit a:focus-visible {
+    ul.libraries .pixel a:focus-visible {
       outline: none;
       background: #2563eb;
     }
 
-    ul.libraries .bit a::after {
+    ul.libraries .pixel a::after {
       position: absolute;
       inset: 3px;
       z-index: -1;
@@ -276,11 +276,11 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      ul.libraries .bit a {
+      ul.libraries .pixel a {
         color: #000;
       }
 
-      ul.libraries .bit a::after {
+      ul.libraries .pixel a::after {
         background: #fff;
       }
     }
@@ -443,7 +443,7 @@
     <p class="tagline">cnlibs is a collection of ui libraries based on shadcn/ui.</p>
 
     <ul class="libraries">
-      <li class="bit">
+      <li class="pixel">
         <div class="left"></div>
         <div class="right"></div>
         <div class="top"></div>
@@ -452,8 +452,8 @@
         <div class="top-right"></div>
         <div class="bottom-left"></div>
         <div class="bottom-right"></div>
-        <p>8bit</p>
-        <a target="_blank" href="https://8bit.cnlibs.com">Visit</a>
+        <p>pixel</p>
+        <a target="_blank" href="https://pixel.cnlibs.com">Visit</a>
       </li>
       <li class="ascii">
         <span class="box-top" aria-hidden="true"><span>+</span><span

@@ -5,7 +5,7 @@
 // built from this value — always point at whichever server is actually
 // serving them. Override with NEXT_PUBLIC_SITE_URL to force a specific value
 // (e.g. testing a production build against a non-default origin).
-const PRODUCTION_SITE_URL = "https://8bit.cnlibs.com";
+const PRODUCTION_SITE_URL = "https://pixel.cnlibs.com";
 const DEVELOPMENT_SITE_URL = `http://localhost:${process.env.PORT ?? 3000}`;
 
 export const SITE_URL = (

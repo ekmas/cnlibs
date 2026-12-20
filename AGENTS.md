@@ -17,12 +17,12 @@ Biome (the underlying engine) provides robust linting and formatting. Most issue
 Follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`
 
 - **Types**: `feat`, `fix`, `chore`, `refactor`, `docs`, `test`, `perf`, `style`
-- **Scope**: the affected project, in parentheses — `(repo)` for root-level/tooling changes not tied to one app, `(8bit)` for the 8bit app, `(ascii)` for the ascii app
+- **Scope**: the affected project, in parentheses — `(repo)` for root-level/tooling changes not tied to one app, `(pixel)` for the pixel app, `(ascii)` for the ascii app
 - Use the imperative mood ("add", not "added"), lowercase after the colon, and no trailing period
 
 Examples:
 - `chore(repo): set up project`
-- `feat(8bit): add sprite renderer`
+- `feat(pixel): add sprite renderer`
 - `fix(ascii): correct character width calculation`
 
 ---
