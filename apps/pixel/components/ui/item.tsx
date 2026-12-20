@@ -33,8 +33,11 @@ function ItemSeparator({
   );
 }
 
+// Nested in a list row (combobox, select, command or menu), the row draws the
+// shape, so the item drops its own clip and mask. Otherwise their corners cut
+// the first letters of a padless title and description.
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center px-rounded-md px-border-md [--pixel-size:5px] [--px-border-offset:2px] [--px-face-offset:2px] px-ring text-sm transition-colors duration-100 outline-none [a]:transition-colors [a]:hover:bg-muted",
+  "group/item flex w-full flex-wrap items-center px-rounded-md px-border-md [--pixel-size:5px] [--px-border-offset:2px] [--px-face-offset:2px] px-ring text-sm transition-colors duration-100 outline-none in-[[role=option],[role=menuitem]]:[clip-path:none]! in-[[role=option],[role=menuitem]]:[mask-image:none]! [a]:transition-colors [a]:hover:bg-muted",
   {
     variants: {
       variant: {
@@ -88,7 +91,7 @@ const itemMediaVariants = cva(
         default: "bg-transparent",
         icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
-          "size-10 overflow-hidden px-rounded-sm [--pixel-size:2px] group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+          "size-10 overflow-hidden px-rounded-md [--pixel-size:2px] group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {
@@ -117,7 +120,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-content"
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex min-w-[min(100%,--spacing(40))] flex-1 flex-col gap-1 wrap-anywhere group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
         className
       )}
       {...props}
@@ -125,12 +128,17 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// The title and description clamp their lines (overflow: hidden), which cut
+// the edge columns and rows off the pixel font's glyphs at fractional
+// positions (a capital's first stroke sits just left of the box): a little
+// padding gives the glyphs room inside the clip, and an equal negative
+// margin keeps the layout.
 function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-heading underline-offset-4",
+        "line-clamp-1 -m-[0.125em] flex w-fit items-center gap-2 p-[0.125em] text-sm leading-snug font-heading underline-offset-4",
         className
       )}
       {...props}
@@ -143,7 +151,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "line-clamp-2 -m-[0.125em] p-[0.125em] text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a:not([data-slot])]:px-underline [&>a:hover]:text-primary",
         className
       )}
       {...props}
@@ -155,7 +163,10 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-actions"
-      className={cn("flex items-center gap-2", className)}
+      className={cn(
+        "flex max-w-full min-w-0 flex-wrap items-center gap-2",
+        className
+      )}
       {...props}
     />
   );
