@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "ui-scale",
+  "type": "registry:style",
+  "title": "UI scale",
+  "description": "Optional: a --ui-scale variable that sizes every component. Spacing, text and pixel corners grow with it; set it to 1.25 for 25% bigger.",
+  "cssVars": {
+    "theme": {
+      "spacing": "calc(0.25rem * var(--ui-scale, 1) + var(--px-corner-room, 0px))",
+      "text-xs": "calc(0.75rem * var(--ui-scale, 1))",
+      "text-sm": "calc(0.875rem * var(--ui-scale, 1))",
+      "text-base": "calc(1rem * var(--ui-scale, 1))",
+      "text-lg": "calc(1.125rem * var(--ui-scale, 1))",
+      "text-xl": "calc(1.25rem * var(--ui-scale, 1))",
+      "text-2xl": "calc(1.5rem * var(--ui-scale, 1))",
+      "text-3xl": "calc(1.875rem * var(--ui-scale, 1))",
+      "text-4xl": "calc(2.25rem * var(--ui-scale, 1))"
+    }
+  },
+  "css": {
+    "@layer base": {
+      ":root": {
+        "--ui-scale": "1"
+      }
+    }
+  }
+}
