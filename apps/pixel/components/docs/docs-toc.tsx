@@ -12,13 +12,13 @@ export interface TocItem {
 
 const ISSUE_URL = "https://github.com/ekmas/cnlibs/issues/new";
 
-/** Active-item indicator: an 8-bit dot centered on the rail, matching
+/** Active-item indicator: a pixel dot centered on the rail, matching
  * DocsSidebar's ActiveDot. */
 function ActiveDot() {
   return (
     <span
       aria-hidden
-      className="absolute top-1/2 -left-4 z-10 size-2.5 shrink-0 -translate-x-1/2 -translate-y-1/2 bg-primary px-rounded-sm [--pixel-size:2px]"
+      className="absolute top-1/2 left-[calc(-1*(--spacing(4)+var(--toc-line,1px)/2))] z-10 shrink-0 -translate-x-1/2 -translate-y-1/2 bg-primary px-dot px-rounded-sm supports-[translate:round(1px,1px)]:[translate:round(-50%,1px)_round(-50%,1px)]"
     />
   );
 }
@@ -63,7 +63,10 @@ export function DocsToc({ items, title }: { items: TocItem[]; title: string }) {
         <p className="font-medium text-base text-muted-foreground tracking-wide">
           On This Page
         </p>
-        <ul className="flex flex-col gap-1.5 border-border border-l pl-4">
+        {/* The rail is the list's ::before, a pixel wide and in the pixel
+            type (px-line-l): on the list itself, the mask cut off the half of
+            the active dot that sits past the rail. */}
+        <ul className="relative flex flex-col gap-1.5 px-line pl-[calc(--spacing(4)+var(--px))] [--toc-line:var(--px)] before:absolute before:inset-y-0 before:left-0 before:w-(--px) before:bg-border before:px-line-l">
           {items.map((item) => (
             <li className="relative" key={item.id}>
               {activeId === item.id && <ActiveDot />}
@@ -80,11 +83,12 @@ export function DocsToc({ items, title }: { items: TocItem[]; title: string }) {
           ))}
         </ul>
       </div>
+      {/* The default size for the corner picked in Pixel settings (like the
+          header's buttons), at the small size's height. */}
       <Button
-        className="w-full shrink-0"
+        className="min-h-8 w-full shrink-0 gap-1 dark:[--px-bg:var(--background)]"
         nativeButton={false}
         render={<a href={issueUrl} rel="noopener noreferrer" target="_blank" />}
-        size="sm"
         variant="outline"
       >
         Report an issue

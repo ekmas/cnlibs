@@ -71,16 +71,18 @@ export function DocsSearch() {
   return (
     <>
       <Button
-        className="ml-auto h-9 w-9 justify-center p-0 text-muted-foreground md:w-36 md:justify-start md:gap-2 md:px-3 lg:w-64"
+        className="ml-auto h-9 @min-[38em]/header:w-36 @min-[64em]/header:w-64 w-9 @min-[38em]/header:justify-start justify-center @min-[38em]/header:gap-2 p-0 @min-[38em]/header:px-3 text-muted-foreground"
+        data-shadow="none"
         onClick={openDialog}
-        size="sm"
+        press="static"
+        size="default"
         variant="outline"
       >
         <SearchIcon data-icon="inline-start" />
-        <span className="hidden flex-1 text-left md:inline">
+        <span className="@min-[38em]/header:inline hidden flex-1 text-left">
           Search docs...
         </span>
-        <KbdGroup className="hidden lg:inline-flex">
+        <KbdGroup className="@min-[64em]/header:inline-flex hidden">
           <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
