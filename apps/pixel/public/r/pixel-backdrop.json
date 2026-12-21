@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pixel-backdrop",
+  "type": "registry:ui",
+  "title": "Pixel Backdrop",
+  "description": "Pixel Backdrop component from the pixel UI library.",
+  "registryDependencies": [
+    "https://pixel.cnlibs.com/r/pixel-utilities.json"
+  ],
+  "files": [
+    {
+      "path": "apps/pixel/components/ui/pixel-backdrop.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n// Size of one backdrop pixel, in CSS px.\nconst CELL = 8;\n\n/**\n * A pixelated backdrop for modal overlays: blurs what's behind the overlay,\n * then samples it once per CELL x CELL block and fills the block with that\n * color. Returns the overlay's style plus the SVG filter it points at, which\n * has to render inside the overlay (it's referenced by id).\n *\n * Browsers that can't use an SVG filter as a backdrop-filter drop the\n * declaration and keep the overlay's backdrop-blur-xs class.\n */\nfunction usePixelBackdrop() {\n  const id = `px-backdrop-${React.useId().replace(/[^\\w-]/g, \"\")}`;\n  const half = CELL / 2;\n\n  return {\n    filter: (\n      <svg\n        aria-hidden=\"true\"\n        className=\"pointer-events-none absolute size-0 overflow-hidden\"\n        focusable=\"false\"\n      >\n        <filter\n          colorInterpolationFilters=\"sRGB\"\n          height=\"100%\"\n          id={id}\n          primitiveUnits=\"userSpaceOnUse\"\n          width=\"100%\"\n          x=\"0\"\n          y=\"0\"\n        >\n          <feGaussianBlur result=\"soft\" stdDeviation={half} />\n          <feFlood height=\"1\" width=\"1\" x={half} y={half} />\n          <feComposite height={CELL} width={CELL} />\n          <feTile result=\"grid\" />\n          <feComposite in=\"soft\" in2=\"grid\" operator=\"in\" />\n          <feMorphology operator=\"dilate\" radius={half} />\n        </filter>\n      </svg>\n    ),\n    style: { backdropFilter: `url(#${id})` } satisfies React.CSSProperties,\n  };\n}\n\nexport { usePixelBackdrop };\n",
+      "type": "registry:ui"
+    }
+  ]
+}

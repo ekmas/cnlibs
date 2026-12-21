@@ -1,0 +1,4321 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The library's two font-weight dials: headings (component titles, paired
+   with the font-heading family utility) and everything else. Both default
+   to 500 to match the weight every component already shipped at — tune
+   these to actually separate heading/body weight instead of hand-editing
+   every component. */
+@utility font-weight-heading {
+  font-weight: var(--font-weight-heading);
+}
+@utility font-weight-base {
+  font-weight: var(--font-weight-base);
+}
+
+/* A thin, always-reserved scrollbar (never an invisible overlay one) for
+   scrollable code blocks, so it's obvious there's more content to scroll to. */
+@utility code-scrollbar {
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+}
+
+/* The pixel link underline: a blocky zigzag (flat-bottom, step up, flat-top,
+   step down, repeat) of 2x2px blocks, 4px tall, in the text's color. Shown
+   by default and switched off on hover, instead of the usual
+   underline-on-hover. Every text link uses it: the site's, and inside the
+   components (Button's and Badge's link variants, links in descriptions).
+
+   It's an absolutely positioned ::after hanging just below the element's box
+   (the text's content area, for an inline link), so it never changes the
+   layout, the way text-decoration doesn't. A mask needs a single box to
+   compute against, and an inline <a> masked itself either drew nothing or
+   left its background unmasked; a positioned pseudo-element is always a
+   block box. */
+@utility px-underline {
+  --px-underline-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Crect width='2' height='2' x='0' y='2' fill='black'/%3E%3Crect width='2' height='2' x='2' y='2' fill='black'/%3E%3Crect width='2' height='2' x='4' y='0' fill='black'/%3E%3Crect width='2' height='2' x='6' y='0' fill='black'/%3E%3C/svg%3E");
+  position: relative;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    /* Whole steps of the zigzag; left and right stay 0, so where round()
+       isn't supported the declaration drops and the line spans the box. */
+    width: round(down, 100%, 4px);
+    height: 4px;
+    content: "";
+    image-rendering: pixelated;
+    background-color: currentColor;
+    -webkit-mask-image: var(--px-underline-shape);
+    mask-image: var(--px-underline-shape);
+    mask-mode: alpha;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    -webkit-mask-size: 8px 4px;
+    mask-size: 8px 4px;
+  }
+
+  /* The line ends on a whole step of the zigzag (4px, two blocks), not
+     wherever the text does, which cut its last block in two. */
+
+  &:hover::after {
+    background-color: transparent;
+  }
+}
+
+/* A pixel-style pulse: holds at each opacity level and jumps between them, like a
+   caret-blink, instead of Tailwind's animate-pulse smooth ease in/out. */
+@utility animate-pixel-pulse {
+  animation: pixel-pulse 1s linear infinite;
+}
+
+@keyframes pixel-pulse {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.5;
+  }
+}
+
+/* A pixel-style skeleton shimmer: cycles flatly through four grey shades with an
+   instant jump between each (steps(1), no interpolation) instead of a smooth
+   gradient sweep or opacity fade. */
+@utility animate-pixel-skeleton {
+  animation: pixel-skeleton 1.2s steps(1) infinite;
+}
+
+@keyframes pixel-skeleton {
+  0% {
+    background-color: var(--muted);
+  }
+  25% {
+    background-color: color-mix(in oklab, var(--foreground) 10%, var(--muted));
+  }
+  50% {
+    background-color: color-mix(in oklab, var(--foreground) 20%, var(--muted));
+  }
+  75% {
+    background-color: color-mix(in oklab, var(--foreground) 30%, var(--muted));
+  }
+}
+
+/* A ring-chase spinner: each pixel is either fully lit or invisible,
+   staggered with a negative animation-delay per pixel, so the lit pixels
+   read as one solid line sweeping around the ring instead of a smooth circle
+   spinning or dots blinking independently. */
+@utility animate-pixel-spin-dot {
+  animation: pixel-spin-dot 900ms linear infinite;
+}
+
+/* fill-opacity, not opacity: Chrome runs opacity animations on the
+   compositor, each pixel on its own layer, which blurs the crisp edges of the
+   spinner's rects and opens gaps between them. fill-opacity repaints instead. */
+@keyframes pixel-spin-dot {
+  0%,
+  50% {
+    fill-opacity: 1;
+  }
+  58%,
+  100% {
+    fill-opacity: 0;
+  }
+}
+
+/* Pixel corners. Pixel size is controlled with --pixel-size, times the
+   optional --ui-scale (rounded to whole pixels; see registry/ui-scale.ts).
+
+   Every shape is one clip-path polygon. Each px-rounded-* utility builds its
+   outline from four corner fragments, var(--pxs-{sm,md}-{corner}, <the
+   1-step or 2-step points>), with plain points for square corners, and
+   publishes it as --px-shape so px-border and px-ring pseudo-elements reuse
+   it. A border's polygon is a ring: the outline, then its inner edge the
+   other way round (--pxs-{size}-i{corner}), joined by a bridge at the left
+   edge's middle. One path per shape means nothing is stitched from pieces,
+   so no join can show as a seam at any zoom, display scale or fractional
+   position.
+
+   Site-wide pixel settings (lib/pixel-type.ts, the gear in the site header):
+   --px-size-override replaces every --pixel-size. For any other corner
+   shape, pixelTypeCss() traces the shape's outline and declares the
+   fragments on every element that draws pixels (they hold var(--px), so
+   they must resolve on the element itself); borders become one pixel wide
+   (--pxs-iw). The marked pixel types (Cross-stitch, Checker, ...) leave a
+   hole around each border pixel's mark: those are cut out by a mask, a solid
+   layer minus the hole tiles on :root (--pxt-hole-edge and
+   --pxt-{sm,md}-hole-{corner}), gated by --pxt-holes. The tiles only ever
+   add holes, so where two of them meet the worst a partly covered device
+   pixel can do is make a hole a little fainter; it can't open a line
+   through a fill. */
+
+/* Not inherited, so a page frame can opt out of the pixel size with
+   [--px-size-override:initial] without opting out what's inside it. */
+@property --px-size-override {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --pxt-on {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Empty (on) for the marked pixel types, set on every element by
+   pixelTypeCss(); a bordered element turns its own face's holes off. Not
+   inherited, so that doesn't reach its children. */
+@property --pxt-holes {
+  syntax: "*";
+  inherits: false;
+}
+
+/* px-ring's face inset. Not inherited: the outlines that join an element
+   with its inset face (--px-shape-ring, a shadow's --px-shape-sh) hold
+   var(--pxt-ro), so they're only valid on the px-ring element itself. */
+@property --pxt-ro {
+  syntax: "*";
+  inherits: false;
+}
+
+/* The clip a px-rounded-* class gives its own element (its outline, or the
+   outline joined with px-ring's face). Not inherited, so a page frame
+   without its own px-rounded-* class (the footer) isn't clipped to a
+   parent's shape. */
+@property --px-clip {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Which sides of a one-sided px-rounded-* variant are edges. A side whose
+   corners are both square sits flush against a neighbour and gets no
+   pixel-type edge (holes), so two neighbours don't draw a doubled seam. Not
+   inherited, so nested elements don't pick up a parent's sides. */
+@property --pxt-real-t {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --pxt-real-b {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --pxt-real-l {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --pxt-real-r {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Hole mask layers: a solid layer, four corner tiles of --pxt-n pixels, the
+   top and bottom edges, a cut, then the left and right edges, in the order
+   of --pxt-mask-size, --pxt-mask-position and --pxt-mask-repeat. The solid
+   layer subtracts the others (mask-composite). Each edge is one pixel's
+   hole (--pxt-hole-edge) repeated with mask-repeat: round, which scales it
+   so a whole number of pixels fits the box's side exactly: the pattern
+   starts and ends at the corners whatever the box's size, and carries on
+   into a flush neighbour's edge without a break. The cut (intersected with
+   the side edges) stops them short of a real top or bottom edge
+   (--pxt-cut-t/-b), so every corner pixel is cut by one layer only: two
+   layers that disagree by a fraction of a pixel would merge their holes
+   into a gap. The corner tiles only add a rounded corner's steps (the
+   pixels inside the outer row and column). A side with no edge (a flush
+   side of a one-sided variant) gets an empty layer. The lists are declared
+   on the element and inherited by px-ring's face, so the face's 100%
+   resolves against its own, inset box.
+
+   --px-shape-ring is the outline joined with px-ring's inset face, where
+   the face pokes out (Speck's floating pixel); --px-shape-sh and -shf are a
+   shadowed button's face joined with its shadow (and, focused, its whole
+   shape). Their fragments only exist with pixel settings, and only on the
+   elements that use them; elsewhere they're invalid and the clip falls back
+   to --px-shape. */
+
+/* The rounded pixel size every px utility's --pxd uses: --pixel-size times
+   --ui-scale, rounded to whole pixels where round() is supported (Chrome 125,
+   Safari 15.4, Firefox 118), declared on every element from its own
+   --pixel-size. The utilities fall back to the unrounded size without it,
+   which can land on a fraction but still draws. Not a @supports inside each
+   utility: the shadcn CLI appended another copy of those every time an item
+   was added again. */
+@supports (width: round(1px, 1px)) {
+  *,
+  ::before,
+  ::after {
+    --pxd-round: round(var(--pixel-size, 3px) * var(--ui-scale, 1), 1px);
+  }
+}
+
+/* A single square notch cut from each corner (total cut = 1x --pixel-size). */
+@utility px-rounded-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: 2;
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-sm-hole-tl), var(--pxt-sm-hole-tr),
+    var(--pxt-sm-hole-bl), var(--pxt-sm-hole-br), var(--pxt-hole-edge),
+    var(--pxt-hole-edge), linear-gradient(#000 0 0), var(--pxt-hole-edge),
+    var(--pxt-hole-edge);
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--px);
+  --pxt-cut-b: var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+    var(
+      --pxs-sm-tr,
+      calc(100% - var(--px)) 0,
+      calc(100% - var(--px)) var(--px),
+      100% var(--px)
+    ),
+    var(
+      --pxs-sm-br,
+      100% calc(100% - var(--px)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px)) 100%
+    ),
+    var(
+      --pxs-sm-bl,
+      var(--px) 100%,
+      var(--px) calc(100% - var(--px)),
+      0 calc(100% - var(--px))
+    )
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-sm-tl-u),
+    var(--pxs-sm-tr-u),
+    var(--pxs-sm-br-u),
+    var(--pxs-sm-bl-u)
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-sm-tl-sh),
+    var(--pxs-sm-tr-sh),
+    var(--pxs-sm-br-sh),
+    var(--pxs-sm-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sm-tl-shf),
+    var(--pxs-sm-tr-shf),
+    var(--pxs-sm-br-shf),
+    var(--pxs-sm-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* A two-step staircase cut into each corner (total cut = 2x --pixel-size).
+   With pixel settings, this takes the picked corner shape. */
+@utility px-rounded-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-md-hole-tl), var(--pxt-md-hole-tr),
+    var(--pxt-md-hole-bl), var(--pxt-md-hole-br), var(--pxt-hole-edge),
+    var(--pxt-hole-edge), linear-gradient(#000 0 0), var(--pxt-hole-edge),
+    var(--pxt-hole-edge);
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--px);
+  --pxt-cut-b: var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(
+      --pxs-md-tl,
+      0 var(--px2),
+      var(--px) var(--px2),
+      var(--px) var(--px),
+      var(--px2) var(--px),
+      var(--px2) 0
+    ),
+    var(
+      --pxs-md-tr,
+      calc(100% - var(--px2)) 0,
+      calc(100% - var(--px2)) var(--px),
+      calc(100% - var(--px)) var(--px),
+      calc(100% - var(--px)) var(--px2),
+      100% var(--px2)
+    ),
+    var(
+      --pxs-md-br,
+      100% calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) 100%
+    ),
+    var(
+      --pxs-md-bl,
+      var(--px2) 100%,
+      var(--px2) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px2)),
+      0 calc(100% - var(--px2))
+    )
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-md-tl-u),
+    var(--pxs-md-tr-u),
+    var(--pxs-md-br-u),
+    var(--pxs-md-bl-u)
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-md-tl-sh),
+    var(--pxs-md-tr-sh),
+    var(--pxs-md-br-sh),
+    var(--pxs-md-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-md-tl-shf),
+    var(--pxs-md-tr-shf),
+    var(--pxs-md-br-shf),
+    var(--pxs-md-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* A seam drawn on top of an element that has no pixel frame of its own,
+   e.g. the site footer under the docs content. With pixel settings, its top
+   pixel row shows the page backdrop (--px-seam-color, default --secondary)
+   wherever the picked pixel type leaves an edge pixel empty, so it matches
+   a framed element's patterned edge (like the header's bottom). Without
+   masks, --pxt-on is unset, the row is invalid and nothing is drawn. Set
+   --pixel-size to match the frame it sits against. The row stops short of
+   an enclosing frame's side edges (--pxf-l/--pxf-r, inherited from its
+   px-frame-l/r), so those keep their own pattern where the seam meets
+   them. Site-only. */
+@utility px-seam-t {
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --pxt-n: var(--pxt-md-n, 3);
+  position: relative;
+  &::before {
+    position: absolute;
+    inset: 0 var(--pxf-r, 0px) auto var(--pxf-l, 0px);
+    height: var(--px);
+    pointer-events: none;
+    content: "";
+    background: var(--pxt-holes) var(--px-seam-color, var(--secondary));
+    /* The top edge's holes: the empty part of each edge pixel, fitted to
+       the width like a framed element's edge. */
+    mask-image: var(--pxt-hole-edge);
+    mask-repeat: round no-repeat;
+    mask-position: left top;
+    mask-size: var(--px) var(--px);
+  }
+}
+
+/* Keep the pixel-type edge on a flush side of a one-sided px-rounded-*
+   variant: for the one element at a seam that should draw it, e.g. a page
+   header over the content below it. The edge then looks like the
+   element's outer edges: its fill cut into the pixel type, with what's
+   behind showing through. Optionally, set --px-edge-color to paint that
+   side's outer pixel in a colour instead (e.g. var(--border)) by an inset
+   shadow on an ::after overlay, above the element's children (which often
+   have a fill of their own), which the mask cuts into the pixel type; a
+   seam then reads as a border even where both sides share a fill. Gated
+   on --pxt-on, so without masks the element's own CSS border shows.
+   Needs a positioned element; not for px-ring elements, whose ::after is
+   the face. */
+@utility px-edge-t {
+  --pxt-real-t: ;
+  --pxt-edge-t: inset 0 var(--px) 0 var(--px-edge-color);
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    content: "";
+    box-shadow:
+      var(--pxt-on) var(--pxt-edge-t, 0 0 #0000),
+      var(--pxt-edge-b, 0 0 #0000),
+      var(--pxt-edge-l, 0 0 #0000),
+      var(--pxt-edge-r, 0 0 #0000);
+  }
+}
+
+@utility px-edge-b {
+  --pxt-real-b: ;
+  --pxt-edge-b: inset 0 calc(-1 * var(--px)) 0 var(--px-edge-color);
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    content: "";
+    box-shadow:
+      var(--pxt-on) var(--pxt-edge-t, 0 0 #0000),
+      var(--pxt-edge-b, 0 0 #0000),
+      var(--pxt-edge-l, 0 0 #0000),
+      var(--pxt-edge-r, 0 0 #0000);
+  }
+}
+
+@utility px-edge-l {
+  --pxt-real-l: ;
+  --pxt-edge-l: inset var(--px) 0 0 var(--px-edge-color);
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    content: "";
+    box-shadow:
+      var(--pxt-on) var(--pxt-edge-t, 0 0 #0000),
+      var(--pxt-edge-b, 0 0 #0000),
+      var(--pxt-edge-l, 0 0 #0000),
+      var(--pxt-edge-r, 0 0 #0000);
+  }
+}
+
+@utility px-edge-r {
+  --pxt-real-r: ;
+  --pxt-edge-r: inset calc(-1 * var(--px)) 0 0 var(--px-edge-color);
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    content: "";
+    box-shadow:
+      var(--pxt-on) var(--pxt-edge-t, 0 0 #0000),
+      var(--pxt-edge-b, 0 0 #0000),
+      var(--pxt-edge-l, 0 0 #0000),
+      var(--pxt-edge-r, 0 0 #0000);
+  }
+}
+
+/* A border on chosen sides of a page frame (the docs header, sidebar and
+   main, the footer), one auto pixel thick (--pxd: the frame's own
+   --pixel-size, whatever size Pixel settings pick). px-frame-{t,b,l,r} pick
+   the sides; px-frame-{tl,tr,bl,br} mark the corners the element's
+   px-rounded-* class rounds, so the border follows their staircase. The
+   border is the page backdrop showing through: the frame clips itself (and
+   everything in it, so content slides under the border) one pixel in on
+   those sides, its rounded corners one pixel inside the staircase
+   (--pxs-md-i{corner} with pixel settings). One clip, one edge: painting a
+   border band over the frame's own fill instead would draw both edges, and
+   at browser zoom or display scaling the partly covered pixels on the edge
+   would show the fill as a dark hairline. For the marked pixel types the
+   frame keeps its outline (pixelTypeCss sets --pxt-frame-clip to it): the
+   holes in its edge are the border. Never moves layout. Needs --pxd (any
+   px-rounded-* or px-seam-t). Site-only. */
+@utility px-frame-t {
+  --pxf-t: var(--pxd);
+}
+
+@utility px-frame-b {
+  --pxf-b: var(--pxd);
+}
+
+@utility px-frame-l {
+  --pxf-l: var(--pxd);
+}
+
+@utility px-frame-r {
+  --pxf-r: var(--pxd);
+}
+
+@utility px-frame-tl {
+  --pxf-itl: var(
+    --pxs-md-itl,
+    var(--px2) var(--px),
+    var(--px2) var(--px2),
+    var(--px) var(--px2)
+  );
+}
+
+@utility px-frame-tr {
+  --pxf-itr: var(
+    --pxs-md-itr,
+    calc(100% - var(--px)) var(--px2),
+    calc(100% - var(--px2)) var(--px2),
+    calc(100% - var(--px2)) var(--px)
+  );
+}
+
+@utility px-frame-bl {
+  --pxf-ibl: var(
+    --pxs-md-ibl,
+    var(--px) calc(100% - var(--px2)),
+    var(--px2) calc(100% - var(--px2)),
+    var(--px2) calc(100% - var(--px))
+  );
+}
+
+@utility px-frame-br {
+  --pxf-ibr: var(
+    --pxs-md-ibr,
+    calc(100% - var(--px2)) calc(100% - var(--px)),
+    calc(100% - var(--px2)) calc(100% - var(--px2)),
+    calc(100% - var(--px)) calc(100% - var(--px2))
+  );
+}
+
+/* Unlayered, to beat the px-rounded-* class's own clip. */
+[class*="px-frame-"][class] {
+  clip-path: var(
+    --pxt-frame-clip,
+    polygon(
+      var(--pxf-l, 0px) 50%,
+      var(--pxf-ibl, var(--pxf-l, 0px) calc(100% - var(--pxf-b, 0px))),
+      var(
+        --pxf-ibr,
+        calc(100% - var(--pxf-r, 0px)) calc(100% - var(--pxf-b, 0px))
+      ),
+      var(--pxf-itr, calc(100% - var(--pxf-r, 0px)) var(--pxf-t, 0px)),
+      var(--pxf-itl, var(--pxf-l, 0px) var(--pxf-t, 0px))
+    )
+  );
+}
+
+/* A small pixel dot (the docs' active-item indicators): four pixels across
+   with a 1-step corner (pair with px-rounded-sm, which keeps that corner
+   whatever shape is picked), so it reads as a round dot. Its pixels are
+   always solid squares (Regular): a marked pixel type's holes would leave
+   most of a dot this small as stitches. It sizes its own pixels, so no
+   picked pixel size can eat it. --px-dot-size sets the target size (default
+   12px, scaled). Site-only. */
+@utility px-dot {
+  --px-dot-cells: 4;
+  --pxt-holes: initial;
+  --px-size-override: calc(
+    var(--px-dot-size, calc(12px * var(--ui-scale, 1))) /
+    var(--px-dot-cells)
+  );
+  width: calc(var(--px-size-override) * var(--px-dot-cells));
+  height: calc(var(--px-size-override) * var(--px-dot-cells));
+  @supports (width: round(1px, 1px)) {
+    --px-size-override: max(
+      1px,
+      round(
+        var(--px-dot-size, calc(12px * var(--ui-scale, 1))) /
+        var(--px-dot-cells),
+        1px
+      )
+    );
+  }
+}
+
+/* Single-corner notch variants of px-rounded-md, for elements that sit flush
+   against their neighbors on every side but one — e.g. the first/last tab
+   in a tab strip, which should only round off their outer top corner. */
+@utility px-rounded-tl-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-t: ;
+  --pxt-real-l: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-md-hole-tl),
+    linear-gradient(#0000 0 0), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(
+      --pxs-md-tl,
+      0 var(--px2),
+      var(--px) var(--px2),
+      var(--px) var(--px),
+      var(--px2) var(--px),
+      var(--px2) 0
+    ),
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+  --px-shape-ring: polygon(var(--pxs-md-tl-u), 100% 0, 100% 100%, 0 100%);
+  --px-shape-sh: polygon(
+    var(--pxs-md-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-md-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+@utility px-rounded-tr-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-t: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-md-hole-tr), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    var(
+      --pxs-md-tr,
+      calc(100% - var(--px2)) 0,
+      calc(100% - var(--px2)) var(--px),
+      calc(100% - var(--px)) var(--px),
+      calc(100% - var(--px)) var(--px2),
+      100% var(--px2)
+    ),
+    100% 100%,
+    0 100%
+  );
+  --px-shape-ring: polygon(0 0, var(--pxs-md-tr-u), 100% 100%, 0 100%);
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-md-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-md-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Single-corner notch variants of px-rounded-md for the bottom edge,
+   mirroring px-rounded-tl-md / px-rounded-tr-md. For elements that sit
+   flush against neighbors on every side but one bottom corner — e.g. a
+   sidebar or content pane that only owns one outer corner of a
+   page-level frame. */
+@utility px-rounded-bl-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-b: ;
+  --pxt-real-l: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), var(--pxt-md-hole-bl),
+    linear-gradient(#0000 0 0), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(
+      --pxs-md-bl,
+      var(--px2) 100%,
+      var(--px2) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px2)),
+      0 calc(100% - var(--px2))
+    )
+  );
+  --px-shape-ring: polygon(0 0, 100% 0, 100% 100%, var(--pxs-md-bl-u));
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-md-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-md-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+@utility px-rounded-br-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-b: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-md-hole-br), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    100% 0,
+    var(
+      --pxs-md-br,
+      100% calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) 100%
+    ),
+    0 100%
+  );
+  --px-shape-ring: polygon(0 0, 100% 0, var(--pxs-md-br-u), 0 100%);
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-md-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-md-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Bottom-only notch variant of px-rounded-sm, for panels that sit flush
+   under something above them (e.g. a tab strip) and should keep a sharp,
+   unrounded top edge while still rounding off their bottom corners. */
+@utility px-rounded-b-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: 2;
+  --pxt-real-b: ;
+  --pxt-real-l: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), var(--pxt-sm-hole-bl), var(--pxt-sm-hole-br),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    100% 0,
+    var(
+      --pxs-sm-br,
+      100% calc(100% - var(--px)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px)) 100%
+    ),
+    var(
+      --pxs-sm-bl,
+      var(--px) 100%,
+      var(--px) calc(100% - var(--px)),
+      0 calc(100% - var(--px))
+    )
+  );
+  --px-shape-ring: polygon(0 0, 100% 0, var(--pxs-sm-br-u), var(--pxs-sm-bl-u));
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-sm-br-sh),
+    var(--pxs-sm-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-sm-br-shf),
+    var(--pxs-sm-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Top-only notch variant of px-rounded-sm, for the first item in a flush
+   vertical stack (e.g. a dropdown menu list) that should round off its top
+   corners while keeping a sharp, unrounded bottom edge. */
+@utility px-rounded-t-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: 2;
+  --pxt-real-t: ;
+  --pxt-real-l: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-sm-hole-tl), var(--pxt-sm-hole-tr),
+    linear-gradient(#0000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+    var(
+      --pxs-sm-tr,
+      calc(100% - var(--px)) 0,
+      calc(100% - var(--px)) var(--px),
+      100% var(--px)
+    ),
+    100% 100%,
+    0 100%
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-sm-tl-u),
+    var(--pxs-sm-tr-u),
+    100% 100%,
+    0 100%
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-sm-tl-sh),
+    var(--pxs-sm-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sm-tl-shf),
+    var(--pxs-sm-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Top-only two-step staircase variant of px-rounded-md, combining
+   px-rounded-tl-md and px-rounded-tr-md into a single utility for the first
+   item in a flush vertical stack. */
+@utility px-rounded-t-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-t: ;
+  --pxt-real-l: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-md-hole-tl), var(--pxt-md-hole-tr),
+    linear-gradient(#0000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(
+      --pxs-md-tl,
+      0 var(--px2),
+      var(--px) var(--px2),
+      var(--px) var(--px),
+      var(--px2) var(--px),
+      var(--px2) 0
+    ),
+    var(
+      --pxs-md-tr,
+      calc(100% - var(--px2)) 0,
+      calc(100% - var(--px2)) var(--px),
+      calc(100% - var(--px)) var(--px),
+      calc(100% - var(--px)) var(--px2),
+      100% var(--px2)
+    ),
+    100% 100%,
+    0 100%
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-md-tl-u),
+    var(--pxs-md-tr-u),
+    100% 100%,
+    0 100%
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-md-tl-sh),
+    var(--pxs-md-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-md-tl-shf),
+    var(--pxs-md-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Bottom-only two-step staircase variant of px-rounded-md, mirroring
+   px-rounded-t-md for the last item in a flush vertical stack. */
+@utility px-rounded-b-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-b: ;
+  --pxt-real-l: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    linear-gradient(#0000 0 0), var(--pxt-md-hole-bl), var(--pxt-md-hole-br),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    100% 0,
+    var(
+      --pxs-md-br,
+      100% calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) 100%
+    ),
+    var(
+      --pxs-md-bl,
+      var(--px2) 100%,
+      var(--px2) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px2)),
+      0 calc(100% - var(--px2))
+    )
+  );
+  --px-shape-ring: polygon(0 0, 100% 0, var(--pxs-md-br-u), var(--pxs-md-bl-u));
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-md-br-sh),
+    var(--pxs-md-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-md-br-shf),
+    var(--pxs-md-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Left-only two-step staircase variant of px-rounded-md, for the first item
+   in a flush horizontal row (e.g. a button group). */
+@utility px-rounded-l-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-t: ;
+  --pxt-real-b: ;
+  --pxt-real-l: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-md-hole-tl),
+    linear-gradient(#0000 0 0), var(--pxt-md-hole-bl),
+    linear-gradient(#0000 0 0), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(
+      --pxs-md-tl,
+      0 var(--px2),
+      var(--px) var(--px2),
+      var(--px) var(--px),
+      var(--px2) var(--px),
+      var(--px2) 0
+    ),
+    100% 0,
+    100% 100%,
+    var(
+      --pxs-md-bl,
+      var(--px2) 100%,
+      var(--px2) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px)),
+      var(--px) calc(100% - var(--px2)),
+      0 calc(100% - var(--px2))
+    )
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-md-tl-u),
+    100% 0,
+    100% 100%,
+    var(--pxs-md-bl-u)
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-md-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-md-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-md-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-md-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* px-rounded-l-sm: px-rounded-l-md with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-rounded-l-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: 2;
+  --pxt-real-t: ;
+  --pxt-real-b: ;
+  --pxt-real-l: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), var(--pxt-sm-hole-tl),
+    linear-gradient(#0000 0 0), var(--pxt-sm-hole-bl),
+    linear-gradient(#0000 0 0), var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+    100% 0,
+    100% 100%,
+    var(
+      --pxs-sm-bl,
+      var(--px) 100%,
+      var(--px) calc(100% - var(--px)),
+      0 calc(100% - var(--px))
+    )
+  );
+  --px-shape-ring: polygon(
+    var(--pxs-sm-tl-u),
+    100% 0,
+    100% 100%,
+    var(--pxs-sm-bl-u)
+  );
+  --px-shape-sh: polygon(
+    var(--pxs-sm-tl-sh),
+    var(--pxs-sq-tr-sh),
+    var(--pxs-sq-br-sh),
+    var(--pxs-sm-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sm-tl-shf),
+    var(--pxs-sq-tr-shf),
+    var(--pxs-sq-br-shf),
+    var(--pxs-sm-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* Right-only two-step staircase variant of px-rounded-md, mirroring
+   px-rounded-l-md for the last item in a flush horizontal row. */
+@utility px-rounded-r-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: var(--pxt-md-n, 3);
+  --pxt-real-t: ;
+  --pxt-real-b: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-md-hole-tr), linear-gradient(#0000 0 0), var(--pxt-md-hole-br),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    var(
+      --pxs-md-tr,
+      calc(100% - var(--px2)) 0,
+      calc(100% - var(--px2)) var(--px),
+      calc(100% - var(--px)) var(--px),
+      calc(100% - var(--px)) var(--px2),
+      100% var(--px2)
+    ),
+    var(
+      --pxs-md-br,
+      100% calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px2)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) calc(100% - var(--px)),
+      calc(100% - var(--px2)) 100%
+    ),
+    0 100%
+  );
+  --px-shape-ring: polygon(0 0, var(--pxs-md-tr-u), var(--pxs-md-br-u), 0 100%);
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-md-tr-sh),
+    var(--pxs-md-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-md-tr-shf),
+    var(--pxs-md-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* px-rounded-r-sm: px-rounded-r-md with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-rounded-r-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+  --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+  --pxt-n: 2;
+  --pxt-real-t: ;
+  --pxt-real-b: ;
+  --pxt-real-r: ;
+  --pxt-strip-t: var(--pxt-real-t) var(--pxt-hole-edge);
+  --pxt-strip-b: var(--pxt-real-b) var(--pxt-hole-edge);
+  --pxt-strip-l: var(--pxt-real-l) var(--pxt-hole-edge);
+  --pxt-strip-r: var(--pxt-real-r) var(--pxt-hole-edge);
+  --pxt-face:
+    linear-gradient(#000 0 0), linear-gradient(#0000 0 0),
+    var(--pxt-sm-hole-tr), linear-gradient(#0000 0 0), var(--pxt-sm-hole-br),
+    var(--pxt-strip-t, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-b, linear-gradient(#0000 0 0)), linear-gradient(#000 0 0),
+    var(--pxt-strip-l, linear-gradient(#0000 0 0)),
+    var(--pxt-strip-r, linear-gradient(#0000 0 0));
+  --pxt-s: calc(var(--pxt-n) * var(--px));
+  /* The side edges stop short of a top or bottom edge, which cuts the
+     corner pixel by itself. */
+  --pxt-cut-t: var(--pxt-real-t) var(--px);
+  --pxt-cut-b: var(--pxt-real-b) var(--px);
+  --pxt-mask-size:
+    100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+    var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+    var(--px) var(--px),
+    100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+    var(--px) var(--px), var(--px) var(--px);
+  --pxt-mask-position:
+    0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+    left 0 top var(--pxt-cut-t, 0px), left top, right top;
+  --pxt-mask-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+    round no-repeat, no-repeat, no-repeat round, no-repeat round;
+  --px-shape: polygon(
+    0 0,
+    var(
+      --pxs-sm-tr,
+      calc(100% - var(--px)) 0,
+      calc(100% - var(--px)) var(--px),
+      100% var(--px)
+    ),
+    var(
+      --pxs-sm-br,
+      100% calc(100% - var(--px)),
+      calc(100% - var(--px)) calc(100% - var(--px)),
+      calc(100% - var(--px)) 100%
+    ),
+    0 100%
+  );
+  --px-shape-ring: polygon(0 0, var(--pxs-sm-tr-u), var(--pxs-sm-br-u), 0 100%);
+  --px-shape-sh: polygon(
+    var(--pxs-sq-tl-sh),
+    var(--pxs-sm-tr-sh),
+    var(--pxs-sm-br-sh),
+    var(--pxs-sq-bl-sh)
+  );
+  --px-shape-shf: polygon(
+    var(--pxs-sq-tl-shf),
+    var(--pxs-sm-tr-shf),
+    var(--pxs-sm-br-shf),
+    var(--pxs-sq-bl-shf)
+  );
+  --px-clip: var(--px-shape-ring, var(--px-shape));
+  border-radius: 0;
+  clip-path: var(--px-clip);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+/* A border drawn around the element's edge that follows the pixel corners
+   at any thickness. It is a pseudo-element "frame" (outer silhouette minus
+   the same silhouette inset by the border width), painted above the
+   element's background and below its content. Pair px-border-sm with
+   px-rounded-sm and px-border-md with px-rounded-md.
+   Thickness: --px-border-width (2px). Color: --px-border-color.
+   --px-border-offset (0px) insets the whole border from the element edge;
+   set it to --px-ring-width to have px-ring's focus ring sit around the
+   border instead of over it. */
+@utility px-border-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+      var(
+        --pxs-sm-tr,
+        calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px),
+        100% var(--px)
+      ),
+      var(
+        --pxs-sm-br,
+        100% calc(100% - var(--px)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%
+      ),
+      var(
+        --pxs-sm-bl,
+        var(--px) 100%,
+        var(--px) calc(100% - var(--px)),
+        0 calc(100% - var(--px))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-sm-ibl,
+        var(--pxi) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-sm-ibr,
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px) - var(--pxi))
+      ),
+      var(
+        --pxs-sm-itr,
+        calc(100% - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) var(--pxi)
+      ),
+      var(
+        --pxs-sm-itl,
+        calc(var(--px) + var(--pxi)) var(--pxi),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        var(--pxi) calc(var(--px) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-sm-hole-tl),
+      var(--pxt-sm-hole-tr),
+      var(--pxt-sm-hole-bl),
+      var(--pxt-sm-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* Border variant matching px-rounded-b-sm's silhouette: a normal, full
+   4-sided frame, but only the bottom two corners are notched — the top
+   edge stays a plain straight line since the top corners are sharp.
+   Pair with px-rounded-b-sm. */
+@utility px-border-b-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      0 0,
+      100% 0,
+      var(
+        --pxs-sm-br,
+        100% calc(100% - var(--px)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%
+      ),
+      var(
+        --pxs-sm-bl,
+        var(--px) 100%,
+        var(--px) calc(100% - var(--px)),
+        0 calc(100% - var(--px))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-sm-ibl,
+        var(--pxi) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-sm-ibr,
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px) - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) var(--pxi),
+      var(--pxi) var(--pxi),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-bl),
+      var(--pxt-sm-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(
+        --pxs-md-tl,
+        0 var(--px2),
+        var(--px) var(--px2),
+        var(--px) var(--px),
+        var(--px2) var(--px),
+        var(--px2) 0
+      ),
+      var(
+        --pxs-md-tr,
+        calc(100% - var(--px2)) 0,
+        calc(100% - var(--px2)) var(--px),
+        calc(100% - var(--px)) var(--px),
+        calc(100% - var(--px)) var(--px2),
+        100% var(--px2)
+      ),
+      var(
+        --pxs-md-br,
+        100% calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) 100%
+      ),
+      var(
+        --pxs-md-bl,
+        var(--px2) 100%,
+        var(--px2) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px2)),
+        0 calc(100% - var(--px2))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-md-ibl,
+        var(--pxi) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-md-ibr,
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px2) - var(--pxi))
+      ),
+      var(
+        --pxs-md-itr,
+        calc(100% - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) var(--pxi)
+      ),
+      var(
+        --pxs-md-itl,
+        calc(var(--px2) + var(--pxi)) var(--pxi),
+        calc(var(--px2) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px2) + var(--pxi)),
+        var(--pxi) calc(var(--px2) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-md-hole-tl),
+      var(--pxt-md-hole-tr),
+      var(--pxt-md-hole-bl),
+      var(--pxt-md-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* Partial-edge companions to px-border-md, for items in a flush group where
+   only the outer edges keep their staircase corners. px-border-square draws a
+   plain rectangular frame (no notches) for middle items; the l/r/t/b variants
+   notch only the named edge's corners. Pair each with the matching
+   px-rounded-{l,r,t,b}-md (or no shape for square). */
+@utility px-border-square {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 50%,
+      var(--pxi) 50%,
+      var(--pxi) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) var(--pxi),
+      var(--pxi) var(--pxi),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-l-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(
+        --pxs-md-tl,
+        0 var(--px2),
+        var(--px) var(--px2),
+        var(--px) var(--px),
+        var(--px2) var(--px),
+        var(--px2) 0
+      ),
+      100% 0,
+      100% 100%,
+      var(
+        --pxs-md-bl,
+        var(--px2) 100%,
+        var(--px2) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px2)),
+        0 calc(100% - var(--px2))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-md-ibl,
+        var(--pxi) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) var(--pxi),
+      var(
+        --pxs-md-itl,
+        calc(var(--px2) + var(--pxi)) var(--pxi),
+        calc(var(--px2) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px2) + var(--pxi)),
+        var(--pxi) calc(var(--px2) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-md-hole-tl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-bl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-l-sm: px-border-l-md with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-border-l-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+      100% 0,
+      100% 100%,
+      var(
+        --pxs-sm-bl,
+        var(--px) 100%,
+        var(--px) calc(100% - var(--px)),
+        0 calc(100% - var(--px))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-sm-ibl,
+        var(--pxi) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) var(--pxi),
+      var(
+        --pxs-sm-itl,
+        calc(var(--px) + var(--pxi)) var(--pxi),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        var(--pxi) calc(var(--px) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-sm-hole-tl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-bl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-r-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      0 0,
+      var(
+        --pxs-md-tr,
+        calc(100% - var(--px2)) 0,
+        calc(100% - var(--px2)) var(--px),
+        calc(100% - var(--px)) var(--px),
+        calc(100% - var(--px)) var(--px2),
+        100% var(--px2)
+      ),
+      var(
+        --pxs-md-br,
+        100% calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) 100%
+      ),
+      0 100%,
+      0 50%,
+      var(--pxi) 50%,
+      var(--pxi) calc(100% - var(--pxi)),
+      var(
+        --pxs-md-ibr,
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px2) - var(--pxi))
+      ),
+      var(
+        --pxs-md-itr,
+        calc(100% - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) var(--pxi)
+      ),
+      var(--pxi) var(--pxi),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-tr),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-r-sm: px-border-r-md with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-border-r-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      0 0,
+      var(
+        --pxs-sm-tr,
+        calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px),
+        100% var(--px)
+      ),
+      var(
+        --pxs-sm-br,
+        100% calc(100% - var(--px)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%
+      ),
+      0 100%,
+      0 50%,
+      var(--pxi) 50%,
+      var(--pxi) calc(100% - var(--pxi)),
+      var(
+        --pxs-sm-ibr,
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px) - var(--pxi))
+      ),
+      var(
+        --pxs-sm-itr,
+        calc(100% - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) var(--pxi)
+      ),
+      var(--pxi) var(--pxi),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-tr),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-t-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(
+        --pxs-md-tl,
+        0 var(--px2),
+        var(--px) var(--px2),
+        var(--px) var(--px),
+        var(--px2) var(--px),
+        var(--px2) 0
+      ),
+      var(
+        --pxs-md-tr,
+        calc(100% - var(--px2)) 0,
+        calc(100% - var(--px2)) var(--px),
+        calc(100% - var(--px)) var(--px),
+        calc(100% - var(--px)) var(--px2),
+        100% var(--px2)
+      ),
+      100% 100%,
+      0 100%,
+      0 50%,
+      var(--pxi) 50%,
+      var(--pxi) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      var(
+        --pxs-md-itr,
+        calc(100% - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) var(--pxi)
+      ),
+      var(
+        --pxs-md-itl,
+        calc(var(--px2) + var(--pxi)) var(--pxi),
+        calc(var(--px2) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px2) + var(--pxi)),
+        var(--pxi) calc(var(--px2) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-md-hole-tl),
+      var(--pxt-md-hole-tr),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-t-sm: px-border-t-md with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-border-t-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+      var(
+        --pxs-sm-tr,
+        calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px),
+        100% var(--px)
+      ),
+      100% 100%,
+      0 100%,
+      0 50%,
+      var(--pxi) 50%,
+      var(--pxi) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      var(
+        --pxs-sm-itr,
+        calc(100% - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) var(--pxi)
+      ),
+      var(
+        --pxs-sm-itl,
+        calc(var(--px) + var(--pxi)) var(--pxi),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        var(--pxi) calc(var(--px) + var(--pxi))
+      ),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-sm-hole-tl),
+      var(--pxt-sm-hole-tr),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-b-md {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 50%,
+      0 0,
+      100% 0,
+      var(
+        --pxs-md-br,
+        100% calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) 100%
+      ),
+      var(
+        --pxs-md-bl,
+        var(--px2) 100%,
+        var(--px2) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px2)),
+        0 calc(100% - var(--px2))
+      ),
+      0 50%,
+      var(--pxi) 50%,
+      var(
+        --pxs-md-ibl,
+        var(--pxi) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-md-ibr,
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px2) - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) var(--pxi),
+      var(--pxi) var(--pxi),
+      var(--pxi) 50%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-bl),
+      var(--pxt-md-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* Open-edge frames for items inside a flush group: the edge shared with the
+   previous item is omitted entirely so adjacent frames never double up.
+   h = horizontal groups (open left edge), v = vertical groups (open top
+   edge); mid = square frame for middle items, end = staircase corners on the
+   far edge for the last item. These are simple (non-ring) polygons since one
+   edge is missing. */
+@utility px-border-h-mid {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) var(--pxi),
+      0 var(--pxi)
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-h-end {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      var(
+        --pxs-md-tr,
+        calc(100% - var(--px2)) 0,
+        calc(100% - var(--px2)) var(--px),
+        calc(100% - var(--px)) var(--px),
+        calc(100% - var(--px)) var(--px2),
+        100% var(--px2)
+      ),
+      var(
+        --pxs-md-br,
+        100% calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) 100%
+      ),
+      0 100%,
+      0 calc(100% - var(--pxi)),
+      var(
+        --pxs-md-ibr,
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px2) - var(--pxi))
+      ),
+      var(
+        --pxs-md-itr,
+        calc(100% - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px2) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) var(--pxi)
+      ),
+      0 var(--pxi)
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-tr),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-h-mid mirrored for right-to-left groups: the right edge (shared with the previous item, which sits to the right) is left out. */
+@utility px-border-h-mid-rtl {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      100% 0,
+      0 0,
+      0 100%,
+      100% 100%,
+      100% calc(100% - var(--pxi)),
+      var(--pxi) calc(100% - var(--pxi)),
+      var(--pxi) var(--pxi),
+      100% var(--pxi)
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#0000 0 0);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-h-end mirrored for right-to-left groups: the left corners round and the right edge is left out. */
+@utility px-border-h-end-rtl {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      100% 100%,
+      var(
+        --pxs-md-bl,
+        var(--px2) 100%,
+        var(--px2) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px2)),
+        0 calc(100% - var(--px2))
+      ),
+      var(
+        --pxs-md-tl,
+        0 var(--px2),
+        var(--px) var(--px2),
+        var(--px) var(--px),
+        var(--px2) var(--px),
+        var(--px2) 0
+      ),
+      100% 0,
+      100% var(--pxi),
+      var(
+        --pxs-md-itl,
+        calc(var(--px2) + var(--pxi)) var(--pxi),
+        calc(var(--px2) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(var(--px2) + var(--pxi)),
+        var(--pxi) calc(var(--px2) + var(--pxi))
+      ),
+      var(
+        --pxs-md-ibl,
+        var(--pxi) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      100% calc(100% - var(--pxi))
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-md-hole-tl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-bl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#0000 0 0);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-h-end-sm mirrored for right-to-left groups: the left corners round and the right edge is left out. */
+@utility px-border-h-end-sm-rtl {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      100% 100%,
+      var(
+        --pxs-sm-bl,
+        var(--px) 100%,
+        var(--px) calc(100% - var(--px)),
+        0 calc(100% - var(--px))
+      ),
+      var(--pxs-sm-tl, 0 var(--px), var(--px) var(--px), var(--px) 0),
+      100% 0,
+      100% var(--pxi),
+      var(
+        --pxs-sm-itl,
+        calc(var(--px) + var(--pxi)) var(--pxi),
+        calc(var(--px) + var(--pxi)) calc(var(--px) + var(--pxi)),
+        var(--pxi) calc(var(--px) + var(--pxi))
+      ),
+      var(
+        --pxs-sm-ibl,
+        var(--pxi) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      100% calc(100% - var(--pxi))
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      var(--pxt-sm-hole-tl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-bl),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#0000 0 0);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-h-end-sm: px-border-h-end with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-border-h-end-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: var(--px);
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      var(
+        --pxs-sm-tr,
+        calc(100% - var(--px)) 0,
+        calc(100% - var(--px)) var(--px),
+        100% var(--px)
+      ),
+      var(
+        --pxs-sm-br,
+        100% calc(100% - var(--px)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%
+      ),
+      0 100%,
+      0 calc(100% - var(--pxi)),
+      var(
+        --pxs-sm-ibr,
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px) - var(--pxi))
+      ),
+      var(
+        --pxs-sm-itr,
+        calc(100% - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(var(--px) + var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) var(--pxi)
+      ),
+      0 var(--pxi)
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-tr),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-br),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-v-mid {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: 0px;
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      var(--pxi) 0,
+      var(--pxi) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) calc(100% - var(--pxi)),
+      calc(100% - var(--pxi)) 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+@utility px-border-v-end {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: var(--pxt-md-n, 3);
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: 0px;
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      var(--pxi) 0,
+      var(
+        --pxs-md-ibl,
+        var(--pxi) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px2) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-md-ibr,
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px2) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px2) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px2) - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) 0,
+      100% 0,
+      var(
+        --pxs-md-br,
+        100% calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px2)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) calc(100% - var(--px)),
+        calc(100% - var(--px2)) 100%
+      ),
+      var(
+        --pxs-md-bl,
+        var(--px2) 100%,
+        var(--px2) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px)),
+        var(--px) calc(100% - var(--px2)),
+        0 calc(100% - var(--px2))
+      )
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-md-hole-bl),
+      var(--pxt-md-hole-br),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* px-border-v-end-sm: px-border-v-end with the 1-step corner, for small items (buttons,
+   toggles and selects of the sm/xs sizes) at the end of a flush group. */
+@utility px-border-v-end-sm {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  position: relative;
+  isolation: isolate;
+  &::before {
+    --px: var(--px-size-override, var(--pxd));
+    --px2: calc(var(--px-size-override, var(--pxd)) * 2);
+    --pw: var(--px-border-width, 2px);
+    /* The line's width: --pw for the shipped look, one pixel with pixel
+       settings (--pxs-iw). */
+    --pxi: var(--pxs-iw, var(--pw));
+    --pxt-n: 2;
+    --pxt-s: calc(var(--pxt-n) * var(--px));
+    /* The side edges stop short of a top or bottom edge, which cuts the
+       corner pixel by itself. */
+    --pxt-cut-t: 0px;
+    --pxt-cut-b: var(--px);
+    --pxt-mask-size:
+      100% 100%, var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s),
+      var(--pxt-s) var(--pxt-s), var(--pxt-s) var(--pxt-s), var(--px) var(--px),
+      var(--px) var(--px),
+      100% calc(100% - var(--pxt-cut-t, 0px) - var(--pxt-cut-b, 0px)),
+      var(--px) var(--px), var(--px) var(--px);
+    --pxt-mask-position:
+      0 0, left top, right top, left bottom, right bottom, left top, left bottom,
+      left 0 top var(--pxt-cut-t, 0px), left top, right top;
+    --pxt-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, round no-repeat,
+      round no-repeat, no-repeat, no-repeat round, no-repeat round;
+    position: absolute;
+    inset: var(--px-border-offset, 0px);
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background: var(--px-border-color, var(--border));
+    clip-path: polygon(
+      0 0,
+      var(--pxi) 0,
+      var(
+        --pxs-sm-ibl,
+        var(--pxi) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(var(--px) + var(--pxi)) calc(100% - var(--pxi))
+      ),
+      var(
+        --pxs-sm-ibr,
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--pxi)),
+        calc(100% - var(--px) - var(--pxi)) calc(100% - var(--px) - var(--pxi)),
+        calc(100% - var(--pxi)) calc(100% - var(--px) - var(--pxi))
+      ),
+      calc(100% - var(--pxi)) 0,
+      100% 0,
+      var(
+        --pxs-sm-br,
+        100% calc(100% - var(--px)),
+        calc(100% - var(--px)) calc(100% - var(--px)),
+        calc(100% - var(--px)) 100%
+      ),
+      var(
+        --pxs-sm-bl,
+        var(--px) 100%,
+        var(--px) calc(100% - var(--px)),
+        0 calc(100% - var(--px))
+      )
+    );
+    mask-image:
+      var(--pxt-holes) linear-gradient(#000 0 0),
+      linear-gradient(#0000 0 0),
+      linear-gradient(#0000 0 0),
+      var(--pxt-sm-hole-bl),
+      var(--pxt-sm-hole-br),
+      linear-gradient(#0000 0 0),
+      var(--pxt-hole-edge),
+      linear-gradient(#000 0 0),
+      var(--pxt-hole-edge),
+      var(--pxt-hole-edge);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* Focus ring around the element. The element box is the ring layer: its
+   own background paints the ring (only the outer --px-ring-width gutter of
+   it stays visible) on focus. The visible face is the ::after pseudo, inset
+   by --px-face-offset (defaults to the ring width) and clipped to
+   --px-shape.
+   IMPORTANT: on px-ring elements set the face color with --px-bg, not with
+   bg-* utilities — the element's own background is reserved for the ring.
+   Ring color: --px-ring-color (default --ring at 50%, shadcn/ui's
+   ring-ring/50).
+   The face sits at z-index -2, below the px-border frame (-1): on bordered
+   elements keep --px-face-offset equal to --px-border-offset so the face
+   extends under the border with no antialiasing seam between them. */
+@utility px-ring {
+  --pxt-ro: var(--px-face-offset, var(--px-ring-width, 2px));
+  position: relative;
+  isolation: isolate;
+  &:focus-visible {
+    background-color: var(
+      --px-ring-color,
+      color-mix(in oklab, var(--ring) 50%, transparent)
+    );
+  }
+  &::after {
+    position: absolute;
+    inset: var(--px-face-offset, var(--px-ring-width, 2px));
+    z-index: -2;
+    pointer-events: none;
+    content: "";
+    background: var(--px-bg, transparent);
+    clip-path: var(--px-shape, none);
+    /* With pixel settings: the face's holes (marked types), cut on its own
+       inset box from the lists the element's px-rounded-* class declares. */
+    mask-image: var(--pxt-holes) var(--pxt-face);
+    mask-repeat: var(--pxt-mask-repeat);
+    mask-position: var(--pxt-mask-position);
+    mask-size: var(--pxt-mask-size);
+    mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+  }
+}
+
+/* A solid focus ring around the face, for a px-ring element with no border
+   of its own: pair it with px-ring and the px-border-* that matches its
+   px-rounded-* (px-border-md with px-rounded-md), whose border becomes the
+   ring. The border is hidden until the element is focused, then drawn in
+   the ring colour (--px-ring-color), and px-ring's own ring, the element's
+   background, stays off. The face sits as far in as the border is wide
+   (--px-border-width, or one pixel with pixel settings), so the ring is a
+   band around the face and never shows through the face's edge pattern
+   with a marked pixel type; the band itself has no pattern. */
+@utility px-ring-solid {
+  --pxt-ring-band: var(--pxt-on) var(--px);
+  --px-face-offset: var(--pxt-ring-band, var(--px-border-width, 2px));
+  --px-border-color: transparent;
+  &[class]:focus-visible {
+    --px-border-color: var(
+      --px-ring-color,
+      color-mix(in oklab, var(--ring) 50%, transparent)
+    );
+    background-color: transparent;
+  }
+  &::before {
+    --pxt-holes: initial;
+  }
+  /* A bordered element's face has no holes (see pixelTypeCss); this one
+     keeps them, since the band no longer covers its edge. */
+  &::after {
+    --pxt-holes: var(--pxt-on);
+  }
+}
+
+/* A line one pixel thick, for separators: declares --px (the inherited
+   --pixel-size times the optional --ui-scale, or the picked size with pixel
+   settings) for the element to size itself with: h-(--px) for a horizontal
+   line, w-(--px) for a vertical one. */
+@utility px-line {
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --px: var(--px-size-override, var(--pxd));
+}
+
+/* A line's pixels in the picked pixel type, like a border's: px-line-b cuts
+   the pixel type's holes into the element's bottom row of pixels (--px
+   tall), px-line-t its top row, px-line-l / px-line-r its left or right
+   column. A horizontal separator is a single row, so px-line-b draws all of
+   it; a border-b line is the bottom row of its element's box, so the rest of
+   the element (its content) is untouched. The row is one pixel's hole
+   (--pxt-hole-edge) repeated with mask-repeat: round, as a border's edge is.
+   Only with a marked pixel type (--pxt-holes, set by pixel settings);
+   otherwise the mask is invalid and the line stays solid. Pair it with
+   px-line, which sets --px. */
+@utility px-line-b {
+  mask-image:
+    var(--pxt-holes) linear-gradient(#000 0 0),
+    var(--pxt-hole-edge);
+  mask-repeat:
+    no-repeat,
+    round no-repeat;
+  mask-position:
+    0 0,
+    left bottom;
+  mask-size:
+    100% 100%,
+    var(--px) var(--px);
+  mask-composite: subtract, add;
+}
+
+@utility px-line-t {
+  mask-image:
+    var(--pxt-holes) linear-gradient(#000 0 0),
+    var(--pxt-hole-edge);
+  mask-repeat:
+    no-repeat,
+    round no-repeat;
+  mask-position:
+    0 0,
+    left top;
+  mask-size:
+    100% 100%,
+    var(--px) var(--px);
+  mask-composite: subtract, add;
+}
+
+@utility px-line-l {
+  mask-image:
+    var(--pxt-holes) linear-gradient(#000 0 0),
+    var(--pxt-hole-edge);
+  mask-repeat:
+    no-repeat,
+    no-repeat round;
+  mask-position:
+    0 0,
+    left top;
+  mask-size:
+    100% 100%,
+    var(--px) var(--px);
+  mask-composite: subtract, add;
+}
+
+@utility px-line-r {
+  mask-image:
+    var(--pxt-holes) linear-gradient(#000 0 0),
+    var(--pxt-hole-edge);
+  mask-repeat:
+    no-repeat,
+    no-repeat round;
+  mask-position:
+    0 0,
+    right top;
+  mask-size:
+    100% 100%,
+    var(--px) var(--px);
+  mask-composite: subtract, add;
+}
+
+/* Padding one pixel wide inside a px-border-* frame, for containers of
+   items (menus, lists, bars): the border's width (--px-border-width, or one
+   pixel with pixel settings, via --pxt-on) plus one pixel (--px, declared by
+   the element's px-rounded-* or inherited from its frame). */
+@utility px-pad {
+  --pxt-pad-border: var(--pxt-on) var(--px);
+  padding: calc(var(--pxt-pad-border, var(--px-border-width, 2px)) + var(--px));
+}
+
+/* Stepped gradients for px-ring faces (button gradient variants): nine flat
+   bands of equal size with hard edges, like a retro palette ramp.
+   px-gradient sets the shared palette; pair it with one direction:
+   px-gradient-x (left to right) or px-gradient-y (top to bottom, one
+   band per pixel row instead of nine). Add px-gradient-steps-pixel to
+   px-gradient-x for one band per pixel column.
+   Colors: by default the first band is exactly --px-gradient-color
+   (default --primary) and the ramp fades toward the page: the last band
+   mixes in 45% --background, so it lightens in light mode and darkens in
+   dark mode. Set --px-gradient-from / --px-gradient-to to pick either end.
+   The seven middle bands step evenly between the ends.
+   To dim or tint the face, e.g. on hover, raise --px-gradient-mix: how
+   much of --px-gradient-mix-color (default --background) goes into every
+   band. They only set --px-bg, so use them on px-ring elements. */
+@utility px-gradient {
+  /* The designed pixel size: --pixel-size times the optional --ui-scale,
+     rounded to whole pixels where round() is supported (Chrome 125, Safari
+     15.4, Firefox 118). Older browsers get the unrounded size, which can
+     land on a fraction but still draws. */
+  --pxd: var(--pxd-round, calc(var(--pixel-size, 3px) * var(--ui-scale, 1)));
+  --pg-base: var(--px-gradient-color, var(--primary));
+  --pg-from: color-mix(
+    in oklab,
+    var(--px-gradient-mix-color, var(--background)) var(--px-gradient-mix, 0%),
+    var(--px-gradient-from, var(--pg-base))
+  );
+  --pg-to: color-mix(
+    in oklab,
+    var(--px-gradient-mix-color, var(--background)) var(--px-gradient-mix, 0%),
+    var(
+      --px-gradient-to,
+      color-mix(in oklab, var(--pg-base), var(--background) 45%)
+    )
+  );
+  /* The staircase corners cut into the first two pixel columns at each
+     end, so the first and last bands always reach at least the third
+     (first full) column; the middle bands split what is left evenly. */
+  --pg-edge: calc(var(--px-size-override, var(--pxd)) * 3);
+  --pg-steps:
+    var(--pg-from) 0 max(11.111%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 12.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      1 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 25%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      2 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 37.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      3 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 50%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      4 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 62.5%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      5 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 75%, var(--pg-from)) 0 calc(
+      max(11.111%, var(--pg-edge)) +
+      (min(88.889%, 100% - var(--pg-edge)) - max(11.111%, var(--pg-edge))) *
+      6 / 7
+    ),
+    color-mix(in oklab, var(--pg-to) 87.5%, var(--pg-from)) 0 min(
+      88.889%,
+      100% -
+      var(--pg-edge)
+    ),
+    var(--pg-to) 0;
+  /* Pixel steps: band i covers pixels i to i+1 (--pixel-size each) from
+     the start edge, so bands line up with the staircase corners. The ramp
+     reaches --pg-to on pixel --px-gradient-pixels (default 8): set it to
+     the face length divided by --pixel-size; pixels past it stay --pg-to.
+     Up to 16 pixels step. */
+  --pg-px: var(--px-size-override, var(--pxd));
+  --pg-n: max(var(--px-gradient-pixels, 8) - 1, 1);
+  --pg-pixel-steps:
+    var(--pg-from) 0 var(--pg-px),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 1 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 2),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 2 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 3),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 3 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 4),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 4 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 5),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 5 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 6),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 6 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 7),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 7 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 8),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 8 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 9),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 9 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 10),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 10 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 11),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 11 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 12),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 12 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 13),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 13 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 14),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 14 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 15),
+    color-mix(
+      in oklab,
+      var(--pg-to) min(100%, 15 / var(--pg-n) * 100%),
+      var(--pg-from)
+    )
+    0 calc(var(--pg-px) * 16),
+    var(--pg-to) 0;
+}
+
+@utility px-gradient-x {
+  --px-bg: linear-gradient(to right, var(--px-gradient-steps, var(--pg-steps)));
+}
+
+/* Vertical bands are one pixel (--pixel-size) tall each, so they line up
+   with the staircase corners (see --pg-pixel-steps in px-gradient). */
+@utility px-gradient-y {
+  --px-bg: linear-gradient(
+    to bottom,
+    var(--px-gradient-steps, var(--pg-pixel-steps))
+  );
+}
+
+/* One band per pixel column for px-gradient-x too, like px-gradient-y's
+   rows. Used on square icon buttons, where the column count equals the
+   row count. */
+@utility px-gradient-steps-pixel {
+  --px-gradient-steps: var(--pg-pixel-steps);
+}
+
+/* Other step counts for horizontal faces (the default is nine). Add one
+   next to px-gradient-x: px-gradient-steps-6 for fewer, wider steps on
+   short buttons, px-gradient-steps-12 for more on long ones. */
+@utility px-gradient-steps-6 {
+  --px-gradient-steps:
+    var(--pg-from) 0 max(16.667%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 20%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      1 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 40%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      2 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 60%, var(--pg-from)) 0
+    calc(
+      max(16.667%, var(--pg-edge)) +
+      (min(83.333%, 100% - var(--pg-edge)) - max(16.667%, var(--pg-edge))) *
+      3 / 4
+    ),
+    color-mix(in oklab, var(--pg-to) 80%, var(--pg-from)) 0
+    min(83.333%, 100% - var(--pg-edge)),
+    var(--pg-to) 0;
+}
+
+@utility px-gradient-steps-12 {
+  --px-gradient-steps:
+    var(--pg-from) 0 max(8.333%, var(--pg-edge)),
+    color-mix(in oklab, var(--pg-to) 9.091%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      1 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 18.182%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      2 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 27.273%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      3 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 36.364%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      4 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 45.455%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      5 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 54.545%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      6 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 63.636%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      7 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 72.727%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      8 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 81.818%, var(--pg-from)) 0 calc(
+      max(8.333%, var(--pg-edge)) +
+      (min(91.667%, 100% - var(--pg-edge)) - max(8.333%, var(--pg-edge))) *
+      9 / 10
+    ),
+    color-mix(in oklab, var(--pg-to) 90.909%, var(--pg-from)) 0 min(
+      91.667%,
+      100% -
+      var(--pg-edge)
+    ),
+    var(--pg-to) 0;
+}
+
+/* Click ripple for the default Button with effect="ripple": a pixel circle
+   that grows one whole pixel at a time from the press point, then shrinks
+   back a little as it fades. button-ripple.tsx draws it on a canvas with one
+   canvas pixel per button pixel (--px), scaled up crisp by px-ripple; its
+   colour is the text colour. It sits in a px-ripple-layer, which clips it to
+   the face (the px-ring ::after box) so it never touches the border or focus
+   ring around the face. */
+@utility px-ripple-layer {
+  position: absolute;
+  inset: var(--px-face-offset, var(--px-ring-width, 2px));
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: var(--px-shape, none);
+  mask-image: var(--pxt-holes) var(--pxt-face);
+  mask-repeat: var(--pxt-mask-repeat);
+  mask-position: var(--pxt-mask-position);
+  mask-size: var(--pxt-mask-size);
+  mask-composite: subtract, add, add, add, add, add, add, intersect, add, add;
+}
+
+@utility px-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-pixel);
+  --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-pixel);
+  --font-heading: var(--font-pixel);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius: 0.5rem;
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  --tracking-normal: var(--tracking-normal);
+  --shadow-2xl: var(--shadow-2xl);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-md: var(--shadow-md);
+  --shadow: var(--shadow);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-2xs: var(--shadow-2xs);
+  --spacing: var(--spacing);
+  /* Tailwind's text sizes, times the optional --ui-scale (registry/ui-scale.ts). */
+  --text-xs: calc(0.75rem * var(--ui-scale, 1));
+  --text-sm: calc(0.875rem * var(--ui-scale, 1));
+  --text-base: calc(1rem * var(--ui-scale, 1));
+  --text-lg: calc(1.125rem * var(--ui-scale, 1));
+  --text-xl: calc(1.25rem * var(--ui-scale, 1));
+  --text-2xl: calc(1.5rem * var(--ui-scale, 1));
+  --text-3xl: calc(1.875rem * var(--ui-scale, 1));
+  --text-4xl: calc(2.25rem * var(--ui-scale, 1));
+  --letter-spacing: var(--letter-spacing);
+  --shadow-offset-y: var(--shadow-offset-y);
+  --shadow-offset-x: var(--shadow-offset-x);
+  --shadow-spread: var(--shadow-spread);
+  --shadow-blur: var(--shadow-blur);
+  --shadow-opacity: var(--shadow-opacity);
+  --color-shadow-color: var(--shadow-color);
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #333333;
+  --card: #ffffff;
+  --card-foreground: #333333;
+  --popover: #ffffff;
+  --popover-foreground: #333333;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #4b5563;
+  --muted: #f9fafb;
+  --muted-foreground: #6b7280;
+  --accent: #e0f2fe;
+  --accent-foreground: #1e3a8a;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #3b82f6;
+  --chart-1: oklch(0.6231 0.188 259.8145);
+  --chart-2: oklch(0.5461 0.2152 262.8809);
+  --chart-3: oklch(0.4882 0.2172 264.3763);
+  --chart-4: oklch(0.4244 0.1809 265.6377);
+  --chart-5: oklch(0.3791 0.1378 265.5222);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --radius: 0.375rem;
+  --shadow-x: 0px;
+  --shadow-y: 1px;
+  --shadow-blur: 2px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.18;
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --shadow-xl:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+  --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+  --tracking-normal: 0em;
+  /* The site draws everything 25% bigger: spacing, text and pixel sizes all
+     read --ui-scale (registry/ui-scale.ts). The Size slider in Pixel
+     settings overrides it. */
+  --ui-scale: 1.2;
+  --spacing: calc(0.25rem * var(--ui-scale, 1));
+  --font-weight-heading: 500;
+  --font-weight-base: 400;
+  /* The pixel font: Geist Pixel (next/font, app/layout.tsx) unless the Font
+     setting picks another (lib/pixel-font.ts). */
+  --font-pixel: var(--font-geist-pixel);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+.dark {
+  --background: #171717;
+  --foreground: #e5e5e5;
+  --card: #262626;
+  --card-foreground: #e5e5e5;
+  --popover: #262626;
+  --popover-foreground: #e5e5e5;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #262626;
+  --secondary-foreground: #e5e5e5;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+  --accent: #1e3a8a;
+  --accent-foreground: #bfdbfe;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #404040;
+  --input: #404040;
+  --ring: #3b82f6;
+  --chart-1: oklch(0.7137 0.1434 254.624);
+  --chart-2: oklch(0.6231 0.188 259.8145);
+  --chart-3: oklch(0.5461 0.2152 262.8809);
+  --chart-4: oklch(0.4882 0.2172 264.3763);
+  --chart-5: oklch(0.4244 0.1809 265.6377);
+  --sidebar: var(--popover);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --font-sans: Geist, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Geist Mono, monospace;
+  --radius: 0.375rem;
+  --shadow-x: 0px;
+  --shadow-y: 1px;
+  --shadow-blur: 2px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.18;
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --shadow-xl:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+  --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    font-weight: var(--font-weight-base);
+    letter-spacing: var(--tracking-normal);
+    @apply bg-secondary text-foreground sm:p-[25px] p-0;
+  }
+  /* --tracking-normal is the pixel font's (a FONTS entry's tracking), not
+     the code font's. */
+  .font-mono {
+    letter-spacing: normal;
+  }
+  html {
+    @apply font-pixel;
+  }
+}
+
+/* A phone draws the site at 100%, not the desktop's 120%: there, 120% leaves
+   about 30 characters a line. Only the default: a Size picked in Pixel
+   settings (pixelTypeCss's :root:root) still applies everywhere. */
+@media (width < 40rem) {
+  :root {
+    --ui-scale: 1;
+  }
+}
+
+/* View transitions (site-only). Route changes run through React's
+   <ViewTransition> (experimental.viewTransition in next.config.ts), which
+   gives each boundary's element a view-transition-name and a class.
+
+   Between docs pages, the main section (DocsPageTransition) swaps the old
+   page for the new one with an ordered dither (a 4x4 Bayer matrix, in 8
+   steps), cell by cell, each cell one picked pixel (--pxt-size, from
+   pixelTypeCss). The old page shows exactly the cells the new one doesn't,
+   so every pixel is one page or the other, never a blend. The frames switch
+   on the step (step-end), not in between. */
+::view-transition-group(.pixel-dissolve) {
+  animation-duration: 320ms;
+}
+::view-transition-old(.pixel-dissolve),
+::view-transition-new(.pixel-dissolve) {
+  mask-size: calc(var(--pxt-size, 4px) * 4);
+  animation-duration: 320ms;
+  animation-timing-function: step-end;
+  animation-fill-mode: both;
+}
+::view-transition-old(.pixel-dissolve) {
+  animation-name: pixel-dissolve-out;
+}
+::view-transition-new(.pixel-dissolve) {
+  animation-name: pixel-dissolve-in;
+}
+
+@keyframes pixel-dissolve-in {
+  0% {
+    mask-image: linear-gradient(transparent 0 0);
+  }
+  12.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  25% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  37.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  50% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  62.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  75% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  87.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  100% {
+    mask-image: linear-gradient(#000 0 0);
+  }
+}
+
+@keyframes pixel-dissolve-out {
+  0% {
+    mask-image: linear-gradient(#000 0 0);
+  }
+  12.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  25% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  37.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  50% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  62.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  75% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 1h1v1h-1zM2 1h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  87.5% {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1h-1zM0 3h1v1h-1z'/%3E%3C/svg%3E");
+  }
+  100% {
+    mask-image: linear-gradient(transparent 0 0);
+  }
+}
+
+/* The light/dark switch (ThemeToggle) captures the whole page itself
+   (document.startViewTransition, not React's): the old theme stays put and
+   the new one grows over it from the button as a pixel circle, a mask whose
+   frames lib/pixel-reveal.ts draws. React's route changes don't capture the
+   root, so these rules only meet the theme switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-new(root) {
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

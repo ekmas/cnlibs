@@ -1,0 +1,90 @@
+"use client";
+
+import { ChevronsUpDown } from "lucide-react";
+import * as React from "react";
+
+import {
+  type Translations,
+  useTranslation,
+} from "@/components/docs/language-selector";
+import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      orderNumber: "Order #4189",
+      status: "Status",
+      shipped: "Shipped",
+      shippingAddress: "Shipping address",
+      address: "100 Market St, San Francisco",
+      items: "Items",
+      itemsDescription: "2x Studio Headphones",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      orderNumber: "الطلب #4189",
+      status: "الحالة",
+      shipped: "تم الشحن",
+      shippingAddress: "عنوان الشحن",
+      address: "100 Market St, San Francisco",
+      items: "العناصر",
+      itemsDescription: "2x سماعات الاستوديو",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      orderNumber: "הזמנה #4189",
+      status: "סטטוס",
+      shipped: "נשלח",
+      shippingAddress: "כתובת משלוח",
+      address: "100 Market St, San Francisco",
+      items: "פריטים",
+      itemsDescription: "2x אוזניות סטודיו",
+    },
+  },
+};
+
+export function CollapsibleRtlDemo() {
+  const { dir, t } = useTranslation(translations, "ar");
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  return (
+    <Collapsible
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      className="flex w-[350px] flex-col gap-2"
+      dir={dir}
+    >
+      <div className="flex items-center justify-between gap-4 px-4">
+        <h4 className="font-semibold text-sm">{t.orderNumber}</h4>
+        <CollapsibleTrigger render={<Button variant="ghost" size="icon-sm" />}>
+          <ChevronsUpDown />
+          <span className="sr-only">Toggle details</span>
+        </CollapsibleTrigger>
+      </div>
+      <div className="flex items-center justify-between px-4 px-border-md px-rounded-md py-2 text-sm">
+        <span className="text-muted-foreground">{t.status}</span>
+        <span className="font-medium">{t.shipped}</span>
+      </div>
+      <CollapsibleContent className="flex flex-col gap-2">
+        <div className="px-4 px-border-md px-rounded-md py-2 text-sm">
+          <p className="font-medium">{t.shippingAddress}</p>
+          <p className="text-muted-foreground">{t.address}</p>
+        </div>
+        <div className="px-4 px-border-md px-rounded-md py-2 text-sm">
+          <p className="font-medium">{t.items}</p>
+          <p className="text-muted-foreground">{t.itemsDescription}</p>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Badge component from the pixel UI library.",
+  "dependencies": [
+    "@base-ui/react@^1.6.0",
+    "class-variance-authority@^0.7.1"
+  ],
+  "registryDependencies": [
+    "https://pixel.cnlibs.com/r/pixel-utilities.json"
+  ],
+  "files": [
+    {
+      "path": "apps/pixel/components/ui/badge.tsx",
+      "content": "import { mergeProps } from \"@base-ui/react/merge-props\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\n\nimport { cn } from \"@/lib/utils\";\n\n// A spinner is five pixels across, each 2px × --ui-scale, rounded to whole\n// pixels where round() is supported, so its pixels stay crisp.\nconst badgeVariants = cva(\n  \"group/badge px-rounded-sm [--pixel-size:2px] px-ring inline-flex min-h-5 w-fit max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden px-2 py-0.5 text-center text-xs wrap-anywhere transition-all has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 aria-invalid:[--px-ring-color:var(--destructive)] [&>svg]:pointer-events-none [&>svg:not([data-slot=spinner])]:size-3! [&>[data-slot=spinner]]:size-[calc(10px*var(--ui-scale,1))] supports-[width:round(1px,1px)]:[&>[data-slot=spinner]]:size-[calc(round(2px*var(--ui-scale,1),1px)*5)]\",\n  {\n    variants: {\n      variant: {\n        default:\n          \"[--px-bg:var(--primary)] text-primary-foreground [a]:hover:[--px-bg:color-mix(in_oklab,var(--primary)_80%,transparent)]\",\n        secondary:\n          \"[--px-bg:var(--secondary)] text-secondary-foreground [a]:hover:[--px-bg:color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]\",\n        destructive:\n          \"[--px-bg:color-mix(in_oklab,var(--destructive)_10%,transparent)] text-destructive [--px-ring-color:color-mix(in_oklab,var(--destructive)_40%,transparent)] [a]:hover:[--px-bg:color-mix(in_oklab,var(--destructive)_20%,transparent)] dark:[--px-bg:color-mix(in_oklab,var(--destructive)_20%,transparent)] dark:[a]:hover:[--px-bg:color-mix(in_oklab,var(--destructive)_30%,transparent)]\",\n        outline:\n          \"px-border-sm [--px-bg:transparent] text-foreground [a]:hover:[--px-bg:var(--muted)] [a]:hover:text-muted-foreground\",\n        ghost:\n          \"[--px-bg:transparent] hover:[--px-bg:var(--muted)] hover:text-muted-foreground dark:hover:[--px-bg:color-mix(in_oklab,var(--muted)_50%,transparent)]\",\n        // The label carries the pixel underline (see Badge); unclipped\n        // until focused, so neither the corner nor the box crops it.\n        link: \"text-primary overflow-visible not-focus-visible:[clip-path:none]\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  }\n);\n\nfunction Badge({\n  className,\n  variant = \"default\",\n  render,\n  children,\n  ...props\n}: useRender.ComponentProps<\"span\"> & VariantProps<typeof badgeVariants>) {\n  return useRender({\n    defaultTagName: \"span\",\n    props: mergeProps<\"span\">(\n      {\n        className: cn(badgeVariants({ variant }), className),\n        // A link's label carries the pixel underline (px-underline): the\n        // badge's own ::after is its focus face.\n        children:\n          variant === \"link\" && children != null ? (\n            <span\n              className=\"flex min-w-0 max-w-full items-center gap-[inherit] px-underline group-hover/badge:after:bg-transparent\"\n              data-slot=\"badge-label\"\n            >\n              {children}\n            </span>\n          ) : (\n            children\n          ),\n      },\n      props\n    ),\n    render,\n    state: {\n      slot: \"badge\",\n      variant,\n    },\n  });\n}\n\nexport { Badge, badgeVariants };\n",
+      "type": "registry:ui"
+    }
+  ]
+}

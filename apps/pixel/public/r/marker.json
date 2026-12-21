@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker",
+  "type": "registry:ui",
+  "title": "Marker",
+  "description": "Marker component from the pixel UI library.",
+  "dependencies": [
+    "@base-ui/react@^1.6.0",
+    "class-variance-authority@^0.7.1"
+  ],
+  "registryDependencies": [
+    "https://pixel.cnlibs.com/r/pixel-utilities.json"
+  ],
+  "files": [
+    {
+      "path": "apps/pixel/components/ui/marker.tsx",
+      "content": "import { mergeProps } from \"@base-ui/react/merge-props\";\nimport { useRender } from \"@base-ui/react/use-render\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst markerVariants = cva(\n  \"group/marker relative flex min-h-4 w-full items-center gap-2 text-start text-sm text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [a]:text-primary [a&>[data-slot=marker-content]]:px-underline [a:hover&>[data-slot=marker-content]]:after:bg-transparent\",\n  {\n    variants: {\n      variant: {\n        default: \"\",\n        separator:\n          \"px-line before:me-1 before:h-(--px) before:px-line-b after:px-line-b before:min-w-0 before:flex-1 before:bg-border after:ms-1 after:h-(--px) after:min-w-0 after:flex-1 after:bg-border\",\n        border: \"px-line px-line-b border-b-(length:--px) border-border pb-2\",\n      },\n    },\n  }\n);\n\nfunction Marker({\n  className,\n  variant = \"default\",\n  render,\n  ...props\n}: useRender.ComponentProps<\"div\"> & VariantProps<typeof markerVariants>) {\n  return useRender({\n    defaultTagName: \"div\",\n    props: mergeProps<\"div\">(\n      {\n        className: cn(markerVariants({ variant, className })),\n      },\n      props\n    ),\n    render,\n    state: {\n      slot: \"marker\",\n      variant,\n    },\n  });\n}\n\n// A spinner is five pixels across, each 2.5px × --ui-scale rounded to whole\n// pixels (where round() is supported), so it stays crisp and fits the icon box,\n// centered there, instead of spilling toward the text.\nfunction MarkerIcon({ className, ...props }: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"marker-icon\"\n      aria-hidden=\"true\"\n      className={cn(\n        \"flex size-4 shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-4 [&>[data-slot=spinner]]:size-[calc(12.5px*var(--ui-scale,1))] supports-[width:round(1px,1px)]:[&>[data-slot=spinner]]:size-[calc(round(2.5px*var(--ui-scale,1),1px)*5)]\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction MarkerContent({ className, ...props }: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"marker-content\"\n      className={cn(\n        \"min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:text-primary *:[a:not([data-slot])]:px-underline\",\n        className\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Marker, MarkerContent, MarkerIcon, markerVariants };\n",
+      "type": "registry:ui"
+    }
+  ]
+}

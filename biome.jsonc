@@ -51,6 +51,40 @@
       }
     },
     {
+      // Examples ported from shadcn/ui's docs keep shadcn's code style
+      // (inline handlers, React namespace imports), like components/ui, so
+      // they read the same as upstream.
+      "includes": ["**/components/docs/examples/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noVoid": "off"
+          },
+          "correctness": {
+            "noNestedComponentDefinitions": "off",
+            "useExhaustiveDependencies": "off"
+          },
+          "performance": {
+            "noImgElement": "off",
+            "noJsxPropsBind": "off",
+            "noNamespaceImport": "off",
+            "useTopLevelRegex": "off"
+          },
+          "style": {
+            "noNestedTernary": "off",
+            "useConsistentTypeDefinitions": "off",
+            "useDestructuring": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noLeakedRender": "off",
+            "noShadow": "off",
+            "noUnnecessaryConditions": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/components/ui/**", "**/hooks/**"],
       "linter": {
         "rules": {
