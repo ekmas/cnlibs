@@ -39,7 +39,7 @@ export default function Home() {
                       pixel/cnlibs
                     </h1>
                     <p className="text-balance text-lg">
-                      Pixel-perfect components based on shadcn/ui.
+                      Pixelated components based on shadcn/ui.
                     </p>
                     <p className="max-w-md text-pretty text-muted-foreground">
                       Every corner, border and focus ring sits on a real pixel

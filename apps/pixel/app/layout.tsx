@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     default: "pixel/cnlibs",
     template: "%s - pixel/cnlibs",
   },
-  description: "Pixel-perfect components based on shadcn/ui.",
+  description: "Pixelated components based on shadcn/ui.",
   keywords: [
     "pixel ui",
     "pixel art ui",
@@ -54,8 +54,15 @@ export const metadata: Metadata = {
   authors: [{ name: "Samuel Breznjak", url: "https://github.com/ekmas" }],
   openGraph: {
     type: "website",
-    description: "Pixel-perfect components based on shadcn/ui.",
-    images: ["https://pixel.cnlibs.com/preview.png"],
+    description: "Pixelated components based on shadcn/ui.",
+    images: [
+      {
+        url: "https://pixel.cnlibs.com/og.png",
+        width: 1200,
+        height: 630,
+        alt: "pixel/cnlibs: a sign-up form and a calendar drawn in pixel-cornered components",
+      },
+    ],
     url: "https://pixel.cnlibs.com/",
     title: "pixel/cnlibs",
   },
@@ -63,8 +70,15 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "pixel/cnlibs",
-    description: "Pixel-perfect components based on shadcn/ui.",
-    images: ["https://pixel.cnlibs.com/preview.png"],
+    description: "Pixelated components based on shadcn/ui.",
+    images: [
+      {
+        url: "https://pixel.cnlibs.com/twitter.png",
+        width: 1200,
+        height: 600,
+        alt: "pixel/cnlibs: a sign-up form and a calendar drawn in pixel-cornered components",
+      },
+    ],
     creator: "@samuelbreznjak",
   },
 };
