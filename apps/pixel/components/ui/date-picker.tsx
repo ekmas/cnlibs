@@ -50,7 +50,7 @@ function DatePicker({
       <PopoverContent className="w-auto p-0">
         <Calendar
           captionLayout={captionLayout}
-          className="p-(--px) px-border-md px-rounded-md"
+          className="px-pad! px-border-md px-rounded-md"
           mode="single"
           onSelect={onDateChange}
           selected={date}
@@ -106,7 +106,7 @@ function DateRangePicker({
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
         <Calendar
-          className="p-(--px) px-border-md px-rounded-md"
+          className="px-pad! px-border-md px-rounded-md"
           mode="range"
           numberOfMonths={2}
           onSelect={onDateRangeChange}
