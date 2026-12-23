@@ -377,7 +377,7 @@ const FLOATING_TEMPLATES: FloatingTemplate[] = [
   {
     key: "input-group",
     node: (
-      <InputGroup className="w-full">
+      <InputGroup className="w-full bg-card">
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
